@@ -1,11 +1,6 @@
 {
   description = "paisa";
-  # Pin hldeger to 1.32.x; 1.40 has a bug related to chained price calculation
-  # https://github.com/simonmichael/hledger/issues/2254
-  inputs.hledger-pkgs.url =
-    "github:NixOS/nixpkgs/ebe4301cbd8f81c4f8d3244b3632338bbeb6d49c";
-
-  outputs = { self, nixpkgs, flake-utils, hledger-pkgs }:
+  outputs = { self, nixpkgs, flake-utils }:
     flake-utils.lib.eachSystem [
       "x86_64-linux"
       "aarch64-linux"
@@ -13,7 +8,6 @@
       let
         pkgs = nixpkgs.legacyPackages.${system};
         version = "0.8.1";
-        hledger = hledger-pkgs.legacyPackages.${system};
         frontend = pkgs.buildNpmPackage {
           pname = "paisa-frontend";
           inherit version;
@@ -34,10 +28,9 @@
         packages.frontend = frontend;
         devShells.default = import ./shell.nix {
           inherit pkgs;
-          inherit hledger;
         };
         devShells.beancount3 = import ./shell.nix {
-          inherit pkgs hledger;
+          inherit pkgs;
           beancount3 = true;
         };
 
@@ -62,7 +55,7 @@
 
           postInstall = ''
             wrapProgram $out/bin/paisa \
-              --prefix PATH : ${pkgs.lib.makeBinPath [ hledger.hledger ]}
+              --prefix PATH : ${pkgs.lib.makeBinPath [ pkgs.hledger ]}
           '';
 
           preConfigure = ''

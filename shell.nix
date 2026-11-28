@@ -1,4 +1,4 @@
-{ pkgs ? import <nixpkgs> { }, hledger ? import <nixpkgs> { }, beancount3 ? false }:
+{ pkgs ? import <nixpkgs> { }, beancount3 ? false }:
 
 pkgs.mkShell {
   nativeBuildInputs = [
@@ -14,7 +14,7 @@ pkgs.mkShell {
 
     # test
     pkgs.ledger
-    hledger.hledger
+    pkgs.hledger
   ] ++ (if beancount3 then [
     pkgs.python312Packages.beancount
     pkgs.python312Packages.beanquery
