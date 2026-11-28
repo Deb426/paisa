@@ -25,6 +25,19 @@ var cachedLedgerBinaryPath string
 func LookPath(name string) (string, error) {
 	path, err := exec.LookPath(name)
 	if err != nil {
+		if runtime.GOOS == "windows" {
+			if executable, executableErr := os.Executable(); executableErr == nil {
+				binaryName := name
+				if filepath.Ext(binaryName) == "" {
+					binaryName += ".exe"
+				}
+				candidate := filepath.Join(filepath.Dir(executable), binaryName)
+				if info, statErr := os.Stat(candidate); statErr == nil && !info.IsDir() {
+					return candidate, nil
+				}
+			}
+		}
+
 		// macOS doesn't set $PATH correctly for GUI apps
 		if runtime.GOOS == "darwin" {
 			for _, p := range DEFAULT_PATH {
@@ -40,6 +53,22 @@ func LookPath(name string) (string, error) {
 	}
 
 	return path, nil
+}
+
+// HLedgerBinaryPath prefers the executable shipped beside Paisa, then falls back
+// to normal platform lookup. Ledger keeps its existing embedded runtime.
+func HLedgerBinaryPath() (string, error) {
+	if executable, err := os.Executable(); err == nil {
+		name := "hledger"
+		if runtime.GOOS == "windows" {
+			name += ".exe"
+		}
+		candidate := filepath.Join(filepath.Dir(executable), name)
+		if info, err := os.Stat(candidate); err == nil && !info.IsDir() {
+			return candidate, nil
+		}
+	}
+	return LookPath("hledger")
 }
 
 func LedgerBinaryPath() (string, error) {

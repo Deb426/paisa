@@ -81,6 +81,11 @@ jobs:
           mkdir -p dist
           go build -trimpath -ldflags="-s -w" -o dist/paisa-cli .
 
+      - name: Prepare hledger executable for Debian packages
+        run: |
+          sudo apt-get install -y hledger
+          install -m 0755 "$(command -v hledger)" dist-hledger
+
       - name: Package Debian desktop application
         run: |
           set -euo pipefail
@@ -93,6 +98,7 @@ jobs:
           PKG="dist/paisa-desktop"
           cp -a desktop/build/linux "$PKG"
           install -m 0755 desktop/build/bin/Paisa "$PKG/usr/local/bin/Paisa"
+          install -m 0755 dist-hledger "$PKG/usr/local/bin/hledger"
           install -m 0644 desktop/build/appicon.png "$PKG/usr/share/icons/hicolor/512x512/apps/paisa.png"
 
           sed -i "s/^Version:.*/Version: ${VERSION}/" "$PKG/DEBIAN/control"
@@ -110,6 +116,7 @@ jobs:
           PKG="dist/paisa-cli-package"
           mkdir -p "$PKG/DEBIAN" "$PKG/usr/bin" "$PKG/usr/share/doc/paisa-cli"
           install -m 0755 dist/paisa-cli "$PKG/usr/bin/paisa-cli"
+          install -m 0755 dist-hledger "$PKG/usr/bin/hledger"
           install -m 0644 COPYING "$PKG/usr/share/doc/paisa-cli/copyright"
           cat > "$PKG/DEBIAN/control" <<EOF
           Package: paisa-cli
@@ -118,7 +125,7 @@ jobs:
           Priority: optional
           Architecture: amd64
           Maintainer: Deb426
-          Depends: libc6, libsqlite3-0
+          Depends: hledger, libc6, libsqlite3-0
           Description: Paisa command-line interface
            Command-line interface for the Paisa personal finance manager.
           EOF

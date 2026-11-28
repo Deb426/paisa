@@ -155,7 +155,7 @@ func (LedgerCLI) Prices(journalPath string) ([]price.Price, error) {
 
 func (HLedgerCLI) ValidateFile(journalPath string) ([]LedgerFileError, string, error) {
 	errors := []LedgerFileError{}
-	path, err := binary.LookPath("hledger")
+	path, err := binary.HLedgerBinaryPath()
 	if err != nil {
 		return errors, "", err
 	}
@@ -218,7 +218,7 @@ func (HLedgerCLI) Parse(journalPath string, prices []price.Price) ([]*posting.Po
 func (HLedgerCLI) Prices(journalPath string) ([]price.Price, error) {
 	var prices []price.Price
 
-	path, err := binary.LookPath("hledger")
+	path, err := binary.HLedgerBinaryPath()
 	if err != nil {
 		log.Error(err)
 		return prices, err
@@ -462,7 +462,7 @@ func (Beancount) Prices(journalPath string) ([]price.Price, error) {
 func parseHLedgerCommodities(journalPath string) ([]string, error) {
 	var commodities []string
 
-	path, err := binary.LookPath("hledger")
+	path, err := binary.HLedgerBinaryPath()
 	if err != nil {
 		return commodities, err
 	}
@@ -832,7 +832,7 @@ type HLedgerTransaction struct {
 func execHLedgerCommand(journalPath string, prices []price.Price, flags []string) ([]*posting.Posting, error) {
 	var postings []*posting.Posting
 
-	path, err := binary.LookPath("hledger")
+	path, err := binary.HLedgerBinaryPath()
 	if err != nil {
 		return nil, err
 	}
