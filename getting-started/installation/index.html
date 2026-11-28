@@ -2278,28 +2278,25 @@ account</a> post installation.</p>
 </div>
 <div class="tabbed-block">
 <ul>
-<li>Download the prebuilt <a href="https://github.com/ananthakumaran/paisa/releases/latest">binary</a> named <code>paisa-cli-windows-amd64.exe</code></li>
+<li>Download and extract <code>paisa-cli-windows-amd64.zip</code> from the <a href="https://github.com/ananthakumaran/paisa/releases/latest">latest release</a>. Keep the included <code>hledger.exe</code> beside the Paisa executable.</li>
 <li>Since the binary is not signed<sup id="fnref3:1"><a class="footnote-ref" href="#fn:1">1</a></sup> with a certificate, you might get
 a warning from Windows. You would have to click <code>keep anyway</code>.</li>
-<li>Run the following command in a Windows PowerShell. Make sure
-you are in the correct folder. You should see something like <code>PS C:\Users\yourname&gt;</code></li>
+<li>Run the following command in a Windows PowerShell from the extracted folder.</li>
 </ul>
-<div class="language-pwsh-session highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="gp">PS C:\Users\john&gt; </span><span class="nb">mv </span><span class="p">.\</span><span class="n">Downloads</span><span class="p">\</span><span class="n">paisa-cli-windows-amd64</span><span class="p">.</span><span class="n">exe</span> <span class="p">.\</span><span class="n">paisa</span><span class="p">.</span><span class="n">exe</span>
+<div class="language-pwsh-session highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="gp">PS C:\Users\john&gt; </span><span class="p">.\</span><span class="n">paisa-cli-windows-amd64</span><span class="p">.</span><span class="n">exe</span> <span class="n">serve</span>
 </span></code></pre></div>
 <ul>
-<li>The <code>paisa.exe</code> binary will be placed in the user's home directory. You
-can access it via PowerShell. Just open a new PowerShell window,
-which will start in the home directory. Then, you can run <code>.\paisa.exe serve</code></li>
+<li>Keep <code>hledger.exe</code> and the Paisa executable together so Paisa can find its default accounting engine.</li>
 </ul>
 </div>
 </div>
 </div>
 <div class="admonition tip">
 <p class="admonition-title">Tip</p>
-<p>Paisa depends on the <strong><a href="https://www.ledger-cli.org/download.html">ledger</a></strong> binary. The prebuilt
-paisa binaries come with an embedded ledger binary and will use it if
-it's not already installed on your system. If you prefer to install the
-ledger yourself, follow the installation instructions on <a href="https://www.ledger-cli.org/download.html">ledger</a> site.</p>
+<p>Paisa uses <strong>hledger</strong> by default. Its Linux packages and Docker image include hledger, and the
+Windows installer and CLI archive bundle it. For manual or self-built installations, install
+hledger and make sure it is available on <code>PATH</code>. The prebuilt Paisa binary still includes Ledger;
+select it or Beancount by setting <code>ledger_cli</code> in <code>paisa.yaml</code>.</p>
 </div>
 <h2 id="cli-quick-start">CLI Quick Start<a class="headerlink" href="#cli-quick-start" title="Permanent link">&para;</a></h2>
 <p>Paisa will store all your journals, configuration files, and other

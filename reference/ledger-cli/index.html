@@ -2140,15 +2140,16 @@
 
 
 <h1 id="ledger-cli">Ledger CLI<a class="headerlink" href="#ledger-cli" title="Permanent link">&para;</a></h1>
-<p>Paisa is compatible with <a href="https://www.ledger-cli.org">ledger</a>, <a href="https://hledger.org/">hledger</a> and
-<a href="https://beancount.github.io/">beancount</a>. By default paisa will try to use <strong>ledger</strong>, if you
-prefer to use <strong>hledger</strong> or <strong>beancount</strong> instead, change the
-<code>ledger_cli</code> value in <a href="../config/">paisa.yaml</a></p>
-<div class="language-yaml highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># OPTIONAL, DEFAULT: ledger, ENUM: ledger, hledger, beancount</span>
+<p>Paisa is compatible with <a href="https://www.ledger-cli.org">Ledger</a>, <a href="https://hledger.org/">hledger</a> and
+<a href="https://beancount.github.io/">Beancount</a>. By default Paisa uses <strong>hledger</strong>. To choose another
+engine, set the existing <code>ledger_cli</code> option in <a href="../config/">paisa.yaml</a> to <code>ledger</code>, <code>hledger</code>, or
+<code>beancount</code>.</p>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># OPTIONAL, DEFAULT: hledger, ENUM: ledger, hledger, beancount</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nt">ledger_cli</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">hledger</span>
 </span></code></pre></div>
-<p>Paisa ships with ledger binary. If you use hledger or beancount, make
-sure that the binaries are installed.</p>
+<p>Paisa's Linux packages and Docker image include hledger. Other builds need hledger on <code>PATH</code> unless
+they bundle it. Paisa continues to support Ledger and Beancount; install their executables and select
+them with <code>ledger_cli</code> when needed. The Ledger binary remains embedded in the prebuilt Paisa binary.</p>
 <h2 id="unavailable-features">Unavailable Features<a class="headerlink" href="#unavailable-features" title="Permanent link">&para;</a></h2>
 <p>Some of the features that are available in Paisa are not supported
 by <strong>hledger</strong> and <strong>beancount</strong></p>

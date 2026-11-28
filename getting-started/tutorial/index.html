@@ -2173,16 +2173,12 @@
 
 <h1 id="tutorial">Tutorial<a class="headerlink" href="#tutorial" title="Permanent link">&para;</a></h1>
 <p>This tutorial will introduce all the concepts necessary to get
-started. <strong>Paisa</strong> builds on top of the <strong><a href="https://ledger-cli.org/">ledger</a></strong><sup id="fnref:1"><a class="footnote-ref" href="#fn:1">1</a></sup>, a command
-line tool that follows the principles of <a href="https://plaintextaccounting.org/">plain text accounting</a>.
-<strong>ledger</strong> primarily focuses on command line users and doesn't provide
-any graphical user interface. Paisa aims to create a low-friction
-graphical user interface on top of <strong>ledger</strong>, thereby making it
-accessible to a wider range of users.</p>
+started. Paisa uses plain-text accounting journals and provides a graphical
+interface for managing them. Its default accounting engine is
+<strong><a href="https://hledger.org/">hledger</a></strong>; Ledger and Beancount are also supported.</p>
 <p>As an end user, you should be familiar with the <a href="https://github.com/ledger/ledger/blob/master/doc/GLOSSARY.md">terms and
-concepts</a> used by <strong>ledger</strong>, which we will cover below. Paisa
-comes with an embedded <strong>ledger</strong> and you are not required to use
-<strong>ledger</strong> via command line unless you want to.</p>
+concepts</a> used by plain-text accounting tools, which we will cover below. You can select another supported engine through the
+<code>ledger_cli</code> option described in the <a href="../../reference/ledger-cli/">engine reference</a>.</p>
 <div class="admonition tip">
 <p class="admonition-title">Tip</p>
 <p>Even though the tutorial focuses on Indian users, Paisa is
