@@ -21,6 +21,66 @@ import dayjs from "dayjs";
 
 export { editorState } from "../store";
 
+type PayeeNotes = Record<string, string[]>;
+
+function transactionCompletion(
+  context: CompletionContext,
+  payees: string[],
+  payeeNotes: PayeeNotes,
+  notes: string[]
+) {
+  const line = context.state.doc.lineAt(context.pos);
+  const cursor = context.pos - line.from;
+  const beforeCursor = line.text.slice(0, cursor);
+  const date = beforeCursor.match(/^\s*\d{4}[/-]\d{2}[/-]\d{2}\s+/);
+  if (!date) return null;
+
+  const pipe = beforeCursor.indexOf("|");
+  if (pipe >= 0) {
+    const payee = line.text
+      .slice(date[0].length, pipe)
+      .replace(/^[*!]\s*/, "")
+      .trim();
+    let from = line.from + pipe + 1;
+    if (line.text[from - line.from] === " ") from++;
+    const typed = line.text.slice(from - line.from, cursor).trimStart();
+    const payeeHistory = payeeNotes[payee] || [];
+    const matchingPayeeNotes = payeeHistory.filter((note) =>
+      note.toLocaleLowerCase().startsWith(typed.toLocaleLowerCase())
+    );
+    const matchingHistory = (matchingPayeeNotes.length > 0 ? matchingPayeeNotes : notes).filter(
+      (note) => note.toLocaleLowerCase().startsWith(typed.toLocaleLowerCase())
+    );
+    const options = _.uniq(matchingHistory).map((note) => ({
+      label: note,
+      type: "text",
+      detail: matchingPayeeNotes.includes(note) ? "Previous note for this payee" : "Previous note"
+    }));
+    return options.length > 0 ? { from, options, validFor: /^[^|]*$/ } : null;
+  }
+
+  const status = line.text.slice(date[0].length).match(/^[*!]\s*/);
+  const from = line.from + date[0].length + (status?.[0].length || 0);
+  const typed = line.text.slice(from - line.from, cursor);
+  const typedLower = typed.toLocaleLowerCase();
+  const matchingPayees = payees.filter((payee) => payee.toLocaleLowerCase().startsWith(typedLower));
+  const options = matchingPayees.flatMap((payee) => {
+    const recentNote = payeeNotes[payee]?.[0];
+    const payeeOption = { label: payee, type: "text", detail: "Payee" };
+    if (!recentNote) return [payeeOption];
+    return [
+      payeeOption,
+      {
+        label: `${payee} | ${recentNote}`,
+        apply: `${payee} | ${recentNote}`,
+        type: "text",
+        detail: "Fill payee and recent note"
+      }
+    ];
+  });
+  return options.length > 0 ? { from, options, validFor: /^[^|]*$/ } : null;
+}
+
 async function lint(editor: EditorView, name = ""): Promise<Diagnostic[]> {
   const doc = editor.state.doc;
   const response = await ajax("/api/editor/validate", {
@@ -68,6 +128,8 @@ export function createEditor(
   opts: {
     name?: string;
     autocompletions?: Record<string, string[]>;
+    payeeNotes?: PayeeNotes;
+    notes?: string[];
     readonly?: boolean;
     keybindings?: readonly KeyBinding[];
   }
@@ -92,7 +154,14 @@ export function createEditor(
             }
             return null;
           },
-          ..._.map(opts.autocompletions || [], (options: string[], node) =>
+          (context: CompletionContext) =>
+            transactionCompletion(
+              context,
+              opts.autocompletions?.strong || [],
+              opts.payeeNotes || {},
+              opts.notes || []
+            ),
+          ..._.map(_.omit(opts.autocompletions || {}, "strong"), (options: string[], node) =>
             ifIn([node], completeFromList(options))
           )
         ]
