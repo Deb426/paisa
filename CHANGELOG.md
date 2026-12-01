@@ -2,6 +2,10 @@
 
 ### Unreleased
 
+### 0.8.6.1 (2026-12-01)
+
+* Search historical transaction notes while typing a payee and fill matching notes as `Sundry | note`.
+
 ### 0.8.6 (2026-12-01)
 
 * Add journal header completion for payees and transaction notes, including one-step payee and note insertion.

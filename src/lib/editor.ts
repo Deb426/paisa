@@ -80,6 +80,18 @@ function transactionCompletion(
       }
     ];
   });
+  const matchingNotes =
+    typed.length > 0
+      ? notes.filter((note) => note.toLocaleLowerCase().includes(typedLower))
+      : [];
+  options.push(
+    ...matchingNotes.map((note) => ({
+      label: `Sundry | ${note}`,
+      apply: `Sundry | ${note}`,
+      type: "text",
+      detail: "Previous transaction note"
+    }))
+  );
   return options.length > 0 ? { from, options, validFor: /^[^|]*$/ } : null;
 }
 
