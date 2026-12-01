@@ -33,12 +33,14 @@ function transactionCompletion(
   const cursor = context.pos - line.from;
   const beforeCursor = line.text.slice(0, cursor);
   const date = beforeCursor.match(/^\s*\d{4}[/-]\d{2}[/-]\d{2}\s+/);
-  if (!date) return null;
+  const generated = beforeCursor.match(/^\s*[~=]\s*/);
+  const headerStart = date?.[0].length || generated?.[0].length;
+  if (headerStart === undefined) return null;
 
   const pipe = beforeCursor.indexOf("|");
   if (pipe >= 0) {
     const payee = line.text
-      .slice(date[0].length, pipe)
+      .slice(headerStart, pipe)
       .replace(/^[*!]\s*/, "")
       .trim();
     let from = line.from + pipe + 1;
@@ -56,11 +58,11 @@ function transactionCompletion(
       type: "text",
       detail: matchingPayeeNotes.includes(note) ? "Previous note for this payee" : "Previous note"
     }));
-    return options.length > 0 ? { from, options, validFor: /^[^|]*$/ } : null;
+    return { from, options, validFor: /^[^|]*$/ };
   }
 
-  const status = line.text.slice(date[0].length).match(/^[*!]\s*/);
-  const from = line.from + date[0].length + (status?.[0].length || 0);
+  const status = line.text.slice(headerStart).match(/^[*!]\s*/);
+  const from = line.from + headerStart + (status?.[0].length || 0);
   const typed = line.text.slice(from - line.from, cursor);
   const typedLower = typed.toLocaleLowerCase();
   const matchingPayees = payees.filter((payee) => payee.toLocaleLowerCase().startsWith(typedLower));
