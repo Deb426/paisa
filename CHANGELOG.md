@@ -2,6 +2,10 @@
 
 ### Unreleased
 
+### 0.8.6.3 (2026-12-01)
+
+* Remove the type label and icon from journal autocomplete suggestions.
+
 ### 0.8.6.2 (2026-12-01)
 
 * Search historical payees and transaction notes together and complete the matching transaction header.

@@ -53,11 +53,7 @@ function transactionCompletion(
     const matchingHistory = (matchingPayeeNotes.length > 0 ? matchingPayeeNotes : notes).filter(
       (note) => note.toLocaleLowerCase().includes(typed.toLocaleLowerCase())
     );
-    const options = _.uniq(matchingHistory).map((note) => ({
-      label: note,
-      type: "text",
-      detail: matchingPayeeNotes.includes(note) ? "Previous note for this payee" : "Previous note"
-    }));
+    const options = _.uniq(matchingHistory).map((note) => ({ label: note }));
     return { from, options, validFor: /^[^|]*$/ };
   }
 
@@ -68,15 +64,13 @@ function transactionCompletion(
   const matchingPayees = payees.filter((payee) => payee.toLocaleLowerCase().includes(typedLower));
   const payeeOptions = matchingPayees.flatMap((payee) => {
     const recentNote = payeeNotes[payee]?.[0];
-    const payeeOption = { label: payee, type: "text", detail: "Payee" };
+    const payeeOption = { label: payee };
     if (!recentNote) return [payeeOption];
     return [
       payeeOption,
       {
         label: `${payee} | ${recentNote}`,
-        apply: `${payee} | ${recentNote}`,
-        type: "text",
-        detail: "Fill payee and recent note"
+        apply: `${payee} | ${recentNote}`
       }
     ];
   });
@@ -90,9 +84,7 @@ function transactionCompletion(
       : [];
   const transactionOptions = matchingTransactions.map(({ payee, note }) => ({
     label: `${payee} | ${note}`,
-    apply: `${payee} | ${note}`,
-    type: "text",
-    detail: "Previous transaction"
+    apply: `${payee} | ${note}`
   }));
   const options = _.uniqBy([...payeeOptions, ...transactionOptions], "label");
   return options.length > 0 ? { from, options, validFor: /^[^|]*$/ } : null;
