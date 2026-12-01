@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Existing version tag to build (for example v0.8.6.1)"
+        description: "Existing version tag to build (for example v0.8.6.2)"
         required: true
         type: string
       build_cli:
@@ -95,6 +95,6 @@ jobs:
         if: ${{ github.event_name == 'push' }}
         uses: actions/upload-artifact@v4
         with:
-          name: paisa-windows-v0.8.6.1
+          name: paisa-windows-v0.8.6.2
           path: paisa-app-windows-amd64.exe
           if-no-files-found: error

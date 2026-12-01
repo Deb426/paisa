@@ -48,10 +48,10 @@ function transactionCompletion(
     const typed = line.text.slice(from - line.from, cursor).trimStart();
     const payeeHistory = payeeNotes[payee] || [];
     const matchingPayeeNotes = payeeHistory.filter((note) =>
-      note.toLocaleLowerCase().startsWith(typed.toLocaleLowerCase())
+      note.toLocaleLowerCase().includes(typed.toLocaleLowerCase())
     );
     const matchingHistory = (matchingPayeeNotes.length > 0 ? matchingPayeeNotes : notes).filter(
-      (note) => note.toLocaleLowerCase().startsWith(typed.toLocaleLowerCase())
+      (note) => note.toLocaleLowerCase().includes(typed.toLocaleLowerCase())
     );
     const options = _.uniq(matchingHistory).map((note) => ({
       label: note,
@@ -65,8 +65,8 @@ function transactionCompletion(
   const from = line.from + headerStart + (status?.[0].length || 0);
   const typed = line.text.slice(from - line.from, cursor);
   const typedLower = typed.toLocaleLowerCase();
-  const matchingPayees = payees.filter((payee) => payee.toLocaleLowerCase().startsWith(typedLower));
-  const options = matchingPayees.flatMap((payee) => {
+  const matchingPayees = payees.filter((payee) => payee.toLocaleLowerCase().includes(typedLower));
+  const payeeOptions = matchingPayees.flatMap((payee) => {
     const recentNote = payeeNotes[payee]?.[0];
     const payeeOption = { label: payee, type: "text", detail: "Payee" };
     if (!recentNote) return [payeeOption];
@@ -80,18 +80,21 @@ function transactionCompletion(
       }
     ];
   });
-  const matchingNotes =
+  const matchingTransactions =
     typed.length > 0
-      ? notes.filter((note) => note.toLocaleLowerCase().includes(typedLower))
+      ? Object.entries(payeeNotes)
+          .flatMap(([payee, payeeHistory]) => payeeHistory.map((note) => ({ payee, note })))
+          .filter(({ payee, note }) =>
+            `${payee} | ${note}`.toLocaleLowerCase().includes(typedLower)
+          )
       : [];
-  options.push(
-    ...matchingNotes.map((note) => ({
-      label: `Sundry | ${note}`,
-      apply: `Sundry | ${note}`,
-      type: "text",
-      detail: "Previous transaction note"
-    }))
-  );
+  const transactionOptions = matchingTransactions.map(({ payee, note }) => ({
+    label: `${payee} | ${note}`,
+    apply: `${payee} | ${note}`,
+    type: "text",
+    detail: "Previous transaction"
+  }));
+  const options = _.uniqBy([...payeeOptions, ...transactionOptions], "label");
   return options.length > 0 ? { from, options, validFor: /^[^|]*$/ } : null;
 }
 

@@ -2,6 +2,10 @@
 
 ### Unreleased
 
+### 0.8.6.2 (2026-12-01)
+
+* Search historical payees and transaction notes together and complete the matching transaction header.
+
 ### 0.8.6.1 (2026-12-01)
 
 * Search historical transaction notes while typing a payee and fill matching notes as `Sundry | note`.
