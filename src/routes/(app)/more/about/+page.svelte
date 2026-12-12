@@ -3,7 +3,7 @@
   import { ajax } from "$lib/utils";
   import Logo from "$lib/components/Logo.svelte";
 
-  let version = "dev";
+  let version = "0.8.9.0";
 
   onMount(async () => {
     try {
@@ -29,7 +29,7 @@
     { name: "Documentation", href: "https://paisa.fyi", icon: "fa-solid fa-book" },
     {
       name: "Releases",
-      href: "https://github.com/ananthakumaran/paisa/releases",
+      href: "https://github.com/Deb426/paisa/releases",
       icon: "fa-solid fa-download"
     },
     {

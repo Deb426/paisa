@@ -12,7 +12,7 @@
     ] (system:
       let
         pkgs = nixpkgs.legacyPackages.${system};
-        version = "0.8.8.2";
+        version = "0.8.9.0";
         hledger = hledger-pkgs.legacyPackages.${system};
         frontend = pkgs.buildNpmPackage {
           pname = "paisa-frontend";

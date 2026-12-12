@@ -4,7 +4,9 @@ This history combines releases from this fork with upstream Paisa changes includ
 
 ### Unreleased
 
-* Store interface and editor font preferences and the color theme in YAML, including FreeMono weights ([#35](https://github.com/Deb426/paisa/issues/35), [#36](https://github.com/Deb426/paisa/issues/36)).
+### 0.8.9.0 (2026-12-13)
+
+* Add YAML-synced interface and editor font preferences and color theme settings, including FreeMono weights ([#35](https://github.com/Deb426/paisa/issues/35), [#36](https://github.com/Deb426/paisa/issues/36)).
 * Upstream: Show y-axis amounts on both sides of the expense timelines ([PR #28](https://github.com/Deb426/paisa/pull/28)).
 * Fork: Search transaction memos that start with a payee ([#33](https://github.com/Deb426/paisa/issues/33)).
 
