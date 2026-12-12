@@ -317,12 +317,7 @@ export function renderFlow(graph: Graph) {
     .attr("stroke-opacity", 0.2)
     .selectAll("path");
 
-  const nodeG = g
-    .append("g")
-    .attr("class", "nodes")
-    .attr("font-family", "sans-serif")
-    .attr("font-size", "0.754rem")
-    .selectAll("g");
+  const nodeG = g.append("g").attr("class", "nodes").attr("font-size", "0.754rem").selectAll("g");
 
   const sankeyData = sankey(graph);
   const sankeyNodes = sankeyData.nodes;

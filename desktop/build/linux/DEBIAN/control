@@ -1,9 +1,9 @@
 Package: paisa
-Version: 0.8.8.2
+Version: 0.8.9.0
 Section: misc
 Priority: optional
 Architecture: amd64
-Depends: libgtk-3-0, libwebkit2gtk-4.1-0
+Depends: libgtk-3-0, libwebkit2gtk-4.1-0, fonts-freefont-ttf
 Maintainer: Anantha Kumaran <ananthakumaran@gmail.com>
 Homepage: https://paisa.fyi
 Description: Personal finance manager

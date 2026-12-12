@@ -209,6 +209,17 @@ jobs:
 
           The latest tag is updated for each release.
           EOF
+          awk -v version="$VERSION" '
+            /^### / {
+              if (in_section) exit
+              if (index($0, "### " version " (") == 1) {
+                in_section = 1
+                print "## Changes"
+                next
+              }
+            }
+            in_section { print }
+          ' CHANGELOG.md >> dist/release-notes.md
 
       - name: Upload Ubuntu release assets
         uses: actions/upload-artifact@v4
@@ -295,7 +306,7 @@ jobs:
   publish:
     name: Publish GitHub Release
     needs: [ubuntu, windows, android]
-    if: ${{ always() && needs.ubuntu.result == 'success' && needs.windows.result == 'success' }}
+    if: ${{ always() && needs.ubuntu.result == 'success' && needs.windows.result == 'success' && needs.android.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - name: Check out release repository

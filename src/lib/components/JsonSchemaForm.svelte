@@ -9,8 +9,10 @@
 
   interface Schema extends JSONSchema7 {
     "ui:header"?: string;
+    "ui:label"?: string;
     "ui:widget"?: string;
     "ui:order"?: number;
+    enumNames?: string[];
   }
 
   const ICON_MAX_RESULTS = 200;
@@ -29,7 +31,7 @@
   export let modalOpen = false;
 
   let open = depth < 1;
-  $: title = _.startCase(key);
+  $: title = schema["ui:label"] || _.startCase(key);
 
   function newItem(schema: any) {
     return _.cloneDeep(schema.default[0]);
@@ -159,8 +161,8 @@
           {#if schema.enum}
             <div class="select is-small">
               <select {disabled} bind:value {required}>
-                {#each schema.enum as option}
-                  <option value={option}>{option}</option>
+                {#each schema.enum as option, index}
+                  <option value={option}>{schema.enumNames?.[index] || option}</option>
                 {/each}
               </select>
             </div>

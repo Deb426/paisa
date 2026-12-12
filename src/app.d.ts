@@ -27,6 +27,23 @@ interface GoalSummary {
 interface UserConfig {
   default_currency: string;
   readonly: boolean;
+  appearance: {
+    theme: "system" | "light" | "dark";
+    ui_font:
+      | "roboto-flex"
+      | "roboto-mono"
+      | "free-mono"
+      | "free-mono-bold"
+      | "system-sans"
+      | "serif";
+    editor_font:
+      | "roboto-mono"
+      | "roboto-flex"
+      | "free-mono"
+      | "free-mono-bold"
+      | "system-monospace"
+      | "system-sans";
+  };
   locale: string;
   journal_path: string;
   display_precision: number;

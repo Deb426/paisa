@@ -44,9 +44,12 @@
       }));
 
       if (success) {
-        lastConfig = _.cloneDeep(newConfig);
-        config = _.cloneDeep(newConfig);
-        globalThis.USER_CONFIG = _.cloneDeep(newConfig);
+        const saved = await ajax("/api/config");
+        lastConfig = _.cloneDeep(saved.config);
+        config = _.cloneDeep(saved.config);
+        schema = saved.schema;
+        accounts = saved.accounts;
+        globalThis.USER_CONFIG = _.cloneDeep(saved.config);
         configUpdated();
         refresh();
         toast.toast({
