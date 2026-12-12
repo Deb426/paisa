@@ -167,6 +167,7 @@ body {
   background-image: radial-gradient(rgba($grey-light, 0.2) 1px, $white-bis 1px);
   background-size: 20px 20px;
   font-family: var(--app-font-family, #{$family-sans-serif});
+  font-weight: var(--app-font-weight, 400);
   min-height: 100vh;
 }
 
@@ -838,6 +839,7 @@ nav.level.grid-2 {
   overflow: auto;
   font-family: var(--editor-font-family, #{$family-monospace}) !important;
   font-size: 0.9285714285714286rem;
+  font-weight: var(--editor-font-weight, 400);
 }
 
 .cm-focused {
@@ -846,6 +848,7 @@ nav.level.grid-2 {
 
 .cm-tooltip-hover {
   font-family: var(--editor-font-family, #{$family-monospace});
+  font-weight: var(--editor-font-weight, 400);
 }
 
 .cm-tag {
