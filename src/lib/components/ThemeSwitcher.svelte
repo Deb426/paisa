@@ -1,6 +1,10 @@
 <script lang="ts">
-  import { setColorPreference, themePreference, type ThemePreference } from "$lib/theme";
+  import { themePreference, type ThemePreference } from "$lib/theme";
+  import { ajax, configUpdated } from "$lib/utils";
+  import { defaultAppearance } from "$lib/appearance";
   import { refresh } from "../../store";
+  import _ from "lodash";
+  import * as toast from "bulma-toast";
   export let menuItem = false;
 
   const nextPreference: Record<ThemePreference, ThemePreference> = {
@@ -11,9 +15,39 @@
 
   $: next = nextPreference[$themePreference];
 
-  function toggle() {
-    if (refresh()) {
-      setColorPreference(next);
+  async function toggle() {
+    if (!refresh()) return;
+
+    const config = _.cloneDeep(globalThis.USER_CONFIG);
+    config.appearance = {
+      ...defaultAppearance,
+      ...config.appearance,
+      theme: next
+    };
+
+    try {
+      const { success, error } = await ajax("/api/config", {
+        method: "POST",
+        body: JSON.stringify(config),
+        background: true
+      });
+
+      if (success) {
+        globalThis.USER_CONFIG = config;
+        configUpdated();
+      } else {
+        toast.toast({
+          message: `Failed to save theme. ${error || ""}`,
+          type: "is-danger",
+          duration: 10000
+        });
+      }
+    } catch (error) {
+      toast.toast({
+        message: `Failed to save theme. ${error}`,
+        type: "is-danger",
+        duration: 10000
+      });
     }
   }
 </script>

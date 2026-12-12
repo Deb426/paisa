@@ -4,7 +4,6 @@
   import type { JSONSchema7 } from "json-schema";
   import JsonSchemaForm from "$lib/components/JsonSchemaForm.svelte";
   import DataDirectorySetting from "$lib/components/DataDirectorySetting.svelte";
-  import AppearanceSettings from "$lib/components/AppearanceSettings.svelte";
   import _ from "lodash";
   import * as toast from "bulma-toast";
   import { refresh } from "../../../../store";
@@ -45,9 +44,12 @@
       }));
 
       if (success) {
-        lastConfig = _.cloneDeep(newConfig);
-        config = _.cloneDeep(newConfig);
-        globalThis.USER_CONFIG = _.cloneDeep(newConfig);
+        const saved = await ajax("/api/config");
+        lastConfig = _.cloneDeep(saved.config);
+        config = _.cloneDeep(saved.config);
+        schema = saved.schema;
+        accounts = saved.accounts;
+        globalThis.USER_CONFIG = _.cloneDeep(saved.config);
         configUpdated();
         refresh();
         toast.toast({
@@ -68,7 +70,6 @@
     <div class="columns">
       <div class="column is-12">
         <DataDirectorySetting />
-        <AppearanceSettings />
         {#if schema}
           <div class="box px-3" style="max-width: 1024px;">
             <article class="message">

@@ -22,6 +22,66 @@
       "description": "Run in readonly mode.",
       "ui:widget": "hidden"
     },
+    "appearance": {
+      "type": "object",
+      "ui:order": 10,
+      "description": "Appearance preferences are saved with this configuration and follow it across devices.",
+      "properties": {
+        "theme": {
+          "type": "string",
+          "ui:label": "Color theme",
+          "ui:order": 1,
+          "description": "The color theme to use.",
+          "enum": ["system", "light", "dark"],
+          "enumNames": ["System", "Light", "Dark"]
+        },
+        "ui_font": {
+          "type": "string",
+          "ui:label": "Interface font",
+          "ui:order": 2,
+          "description": "Font used by the application interface.",
+          "enum": [
+            "roboto-flex",
+            "roboto-mono",
+            "free-mono",
+            "free-mono-bold",
+            "system-sans",
+            "serif"
+          ],
+          "enumNames": [
+            "Roboto Flex",
+            "Roboto Mono",
+            "FreeMono",
+            "FreeMono Bold",
+            "System sans-serif",
+            "Serif"
+          ]
+        },
+        "editor_font": {
+          "type": "string",
+          "ui:label": "Editor font",
+          "ui:order": 3,
+          "description": "Font used by journal and sheet editors.",
+          "enum": [
+            "roboto-mono",
+            "roboto-flex",
+            "free-mono",
+            "free-mono-bold",
+            "system-monospace",
+            "system-sans"
+          ],
+          "enumNames": [
+            "Roboto Mono",
+            "Roboto Flex",
+            "FreeMono",
+            "FreeMono Bold",
+            "System monospace",
+            "System sans-serif"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
     "ledger_cli": {
       "type": "string",
       "description": "The ledger client to use",
