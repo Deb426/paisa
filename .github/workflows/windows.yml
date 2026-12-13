@@ -31,7 +31,7 @@ jobs:
 
       - uses: actions/setup-go@v5
         with:
-          go-version: "1.24"
+          go-version: "1.26.6"
           cache: true
 
       - name: Install Windows build tools
@@ -68,8 +68,8 @@ jobs:
           $wailsConfig.Info.productVersion = $version
           $wailsConfig | ConvertTo-Json -Depth 100 | Set-Content desktop/wails.json
           Push-Location desktop
-          go install github.com/wailsapp/wails/v2/cmd/wails@v2.9.3
-          wails build -tags webkit2_40 -nsis -webview2 embed -ldflags "-X github.com/ananthakumaran/paisa/internal/version.Version=$version"
+          go install "github.com/wailsapp/wails/v2/cmd/wails@$(go list -m -f '{{.Version}}' github.com/wailsapp/wails/v2)"
+          wails build -nosyncgomod -tags webkit2_40 -nsis -webview2 embed -ldflags "-X github.com/ananthakumaran/paisa/internal/version.Version=$version"
           Pop-Location
           Copy-Item .\desktop\build\bin\paisa-amd64-installer.exe .\paisa-app-windows-amd64.exe
 

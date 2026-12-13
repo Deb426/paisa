@@ -20,7 +20,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          go-version: "1.24"
+          go-version: "1.26.6"
           cache: true
 
       - name: Set up Node.js
@@ -65,8 +65,8 @@ jobs:
       - name: Build Ubuntu desktop application
         run: |
           cd desktop
-          go install github.com/wailsapp/wails/v2/cmd/wails@v2.9.3
-          wails build -tags webkit2_41 -ldflags "-X github.com/ananthakumaran/paisa/internal/version.Version=0.0.0.0"
+          go install "github.com/wailsapp/wails/v2/cmd/wails@$(go list -m -f '{{.Version}}' github.com/wailsapp/wails/v2)"
+          wails build -nosyncgomod -tags webkit2_41 -ldflags "-X github.com/ananthakumaran/paisa/internal/version.Version=0.0.0.0"
           test -x build/bin/Paisa
 
       - name: Package Ubuntu desktop application

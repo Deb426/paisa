@@ -4,6 +4,12 @@ This history combines releases from this fork with upstream Paisa changes includ
 
 ### Unreleased
 
+### 0.8.9.1 (2026-12-13)
+
+* Keep Android Host's Restart action available after startup failures so users can retry after fixing configuration ([#29](https://github.com/Deb426/paisa/issues/29)).
+* Remove the outer border from Android bottom navigation while keeping its distinct surface ([#30](https://github.com/Deb426/paisa/issues/30)).
+* Upstream: Fix JavaScript dialogs in the macOS desktop app ([#376](https://github.com/ananthakumaran/paisa/issues/376)).
+
 ### 0.8.9.0 (2026-12-13)
 
 * Add YAML-synced interface and editor font preferences and color theme settings, including FreeMono weights ([#35](https://github.com/Deb426/paisa/issues/35), [#36](https://github.com/Deb426/paisa/issues/36)).
