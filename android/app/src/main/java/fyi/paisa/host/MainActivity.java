@@ -175,7 +175,7 @@ public class MainActivity extends Activity {
         nav.setOrientation(LinearLayout.HORIZONTAL);
         nav.setBaselineAligned(false);
         nav.setPadding(dp(10), dp(8), dp(10), dp(10));
-        nav.setBackground(makeDrawable(palette.card, palette.border, 0, dp(1)));
+        nav.setBackground(makeDrawable(palette.card, 0, 0));
         String[] names = {"Home", "Logs", "Settings"};
         String[] icons = {"⌂", "▤", "⚙"};
         for (int i = 0; i < names.length; i++) {
@@ -700,7 +700,7 @@ public class MainActivity extends Activity {
             serverActionButton.setText(snapshot.running || snapshot.starting ? "Stop Server" : "Start Server");
             serverActionButton.setEnabled(true);
         }
-        if (restartButton != null) restartButton.setEnabled(snapshot.running || snapshot.starting);
+        if (restartButton != null) restartButton.setEnabled(true);
         if (openButton != null) openButton.setEnabled(snapshot.running);
     }
 
