@@ -3,9 +3,20 @@
   <head>
     <meta charset="utf-8" />
     <script>
-      // Start with the system theme until the shared YAML configuration loads.
+      // Apply the theme before loading styles or rendering the app.
       (() => {
-        const theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        let preference;
+        try {
+          preference = localStorage.getItem("theme-preference");
+        } catch {
+          // Storage may be unavailable; default to the system preference.
+        }
+        const theme =
+          preference === "light" || preference === "dark"
+            ? preference
+            : window.matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light";
         document.documentElement.dataset.theme = theme;
         document.documentElement.style.colorScheme = theme;
       })();

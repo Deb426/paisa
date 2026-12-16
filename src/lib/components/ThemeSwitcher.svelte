@@ -1,11 +1,6 @@
 <script lang="ts">
-  import { themePreference, type ThemePreference } from "$lib/theme";
-  import { ajax, configUpdated } from "$lib/utils";
-  import { defaultAppearance } from "$lib/appearance";
+  import { setColorPreference, themePreference, type ThemePreference } from "$lib/theme";
   import { refresh } from "../../store";
-  import _ from "lodash";
-  import * as toast from "bulma-toast";
-  export let menuItem = false;
 
   const nextPreference: Record<ThemePreference, ThemePreference> = {
     system: "light",
@@ -15,39 +10,9 @@
 
   $: next = nextPreference[$themePreference];
 
-  async function toggle() {
-    if (!refresh()) return;
-
-    const config = _.cloneDeep(globalThis.USER_CONFIG);
-    config.appearance = {
-      ...defaultAppearance,
-      ...config.appearance,
-      theme: next
-    };
-
-    try {
-      const { success, error } = await ajax("/api/config", {
-        method: "POST",
-        body: JSON.stringify(config),
-        background: true
-      });
-
-      if (success) {
-        globalThis.USER_CONFIG = config;
-        configUpdated();
-      } else {
-        toast.toast({
-          message: `Failed to save theme. ${error || ""}`,
-          type: "is-danger",
-          duration: 10000
-        });
-      }
-    } catch (error) {
-      toast.toast({
-        message: `Failed to save theme. ${error}`,
-        type: "is-danger",
-        duration: 10000
-      });
+  function toggle() {
+    if (refresh()) {
+      setColorPreference(next);
     }
   }
 </script>
@@ -55,13 +20,10 @@
 <button
   type="button"
   on:click={toggle}
-  class={menuItem
-    ? "dropdown-item theme-menu-item is-flex is-align-items-center is-justify-content-space-between"
-    : "theme-toggle p-1"}
+  class="theme-toggle p-1"
   title="Switch to {next} mode"
   aria-label="Switch to {next} mode"
 >
-  {#if menuItem}<span>Theme</span>{/if}
   {#if $themePreference === "system"}
     <svg
       aria-hidden="true"
@@ -95,16 +57,3 @@
     </svg>
   {/if}
 </button>
-
-<style>
-  button.theme-menu-item {
-    width: 100%;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    color: inherit;
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
-  }
-</style>

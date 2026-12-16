@@ -10,10 +10,9 @@ import { error } from "@sveltejs/kit";
 import { goto } from "$app/navigation";
 import chroma from "chroma-js";
 import { iconGlyph } from "./icon";
-import { getColorPreference, setColorPreference } from "./theme";
-import { applyAppearancePreference } from "./appearance";
+import { getColorPreference } from "./theme";
 
-export { getColorPreference, setColorPreference };
+export { getColorPreference } from "./theme";
 
 export interface AutoCompleteItem {
   label: string;
@@ -865,8 +864,6 @@ export function configUpdated() {
   dayjs.updateLocale("en", {
     weekStart: USER_CONFIG.week_starting_day
   });
-  setColorPreference(USER_CONFIG.appearance?.theme || "system");
-  applyAppearancePreference(USER_CONFIG.appearance);
 }
 
 export function setNow(value: dayjs.Dayjs) {

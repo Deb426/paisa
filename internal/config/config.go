@@ -139,12 +139,6 @@ type CreditCard struct {
 	ExpirationDate  string `json:"expiration_date" yaml:"expiration_date"`
 }
 
-type Appearance struct {
-	Theme      string `json:"theme" yaml:"theme"`
-	UIFont     string `json:"ui_font" yaml:"ui_font"`
-	EditorFont string `json:"editor_font" yaml:"editor_font"`
-}
-
 type Config struct {
 	JournalPath                string       `json:"journal_path" yaml:"journal_path"`
 	DBPath                     string       `json:"db_path" yaml:"db_path"`
@@ -159,7 +153,6 @@ type Config struct {
 	FinancialYearStartingMonth time.Month   `json:"financial_year_starting_month" yaml:"financial_year_starting_month"`
 	WeekStartingDay            time.Weekday `json:"week_starting_day" yaml:"week_starting_day"`
 	Strict                     BoolType     `json:"strict" yaml:"strict"`
-	Appearance                 Appearance   `json:"appearance" yaml:"appearance"`
 
 	Budget Budget `json:"budget" yaml:"budget"`
 
@@ -195,7 +188,6 @@ var defaultConfig = Config{
 	Budget:                     Budget{Rollover: Yes},
 	FinancialYearStartingMonth: 4,
 	Strict:                     No,
-	Appearance:                 Appearance{Theme: "system", UIFont: "roboto-flex", EditorFont: "roboto-mono"},
 	WeekStartingDay:            0,
 	ScheduleALs:                []ScheduleAL{},
 	AllocationTargets:          []AllocationTarget{},
@@ -340,6 +332,9 @@ func normalizePriceProvider(provider string) string {
 
 func normalizeConfig(value interface{}) {
 	root, _ := value.(map[string]interface{})
+	// Older fork builds stored appearance preferences here, but upstream Paisa
+	// does not support that configuration key.
+	delete(root, "appearance")
 	commodities, _ := root["commodities"].([]interface{})
 	for _, value := range commodities {
 		commodity, _ := value.(map[string]interface{})

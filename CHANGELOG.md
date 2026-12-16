@@ -4,6 +4,11 @@ This history combines releases from this fork with upstream Paisa changes includ
 
 ### Unreleased
 
+### 0.8.9.2 (2026-12-16)
+
+* Keep interface and editor font preferences in browser storage and move their controls to the three-dot menu, without adding fork-specific appearance fields to the shared YAML configuration.
+* Restore the original browser-local color theme preference and header toggle.
+
 ### 0.8.9.1 (2026-12-13)
 
 * Keep Android Host's Restart action available after startup failures so users can retry after fixing configuration ([#29](https://github.com/Deb426/paisa/issues/29)).

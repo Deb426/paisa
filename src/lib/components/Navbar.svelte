@@ -14,6 +14,7 @@
   import { onMount } from "svelte";
   import { get } from "svelte/store";
   import DateRange from "./DateRange.svelte";
+  import ThemeSwitcher from "./ThemeSwitcher.svelte";
   import SyncJournalButton from "./SyncJournalButton.svelte";
   import LedgerEditorButton from "./LedgerEditorButton.svelte";
   import MonthPicker from "./MonthPicker.svelte";
@@ -305,6 +306,9 @@
             </p>
           {/if}
 
+          <p class="control">
+            <ThemeSwitcher />
+          </p>
           <p class="control is-hidden-touch">
             <LedgerEditorButton />
           </p>

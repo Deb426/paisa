@@ -1,3 +1,5 @@
+import { readonly, writable } from "svelte/store";
+
 export const uiFontOptions = [
   { value: "roboto-flex", label: "Roboto Flex" },
   { value: "roboto-mono", label: "Roboto Mono" },
@@ -16,17 +18,18 @@ export const editorFontOptions = [
   { value: "system-sans", label: "System sans-serif" }
 ] as const;
 
-type UiFont = (typeof uiFontOptions)[number]["value"];
-type EditorFont = (typeof editorFontOptions)[number]["value"];
+export type UiFont = (typeof uiFontOptions)[number]["value"];
+export type EditorFont = (typeof editorFontOptions)[number]["value"];
 
-export interface AppearancePreference {
-  ui_font: UiFont;
-  editor_font: EditorFont;
+interface AppearancePreference {
+  uiFont: UiFont;
+  editorFont: EditorFont;
 }
 
-export const defaultAppearance: AppearancePreference = {
-  ui_font: "roboto-flex",
-  editor_font: "roboto-mono"
+const storageKey = "appearance-preference";
+const defaultPreference: AppearancePreference = {
+  uiFont: "roboto-flex",
+  editorFont: "roboto-mono"
 };
 
 const uiFontFamilies: Record<UiFont, string> = {
@@ -73,19 +76,49 @@ function isEditorFont(value: unknown): value is EditorFont {
   return editorFontOptions.some((option) => option.value === value);
 }
 
-export function applyAppearancePreference(value?: Partial<AppearancePreference>) {
+function readPreference(): AppearancePreference {
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey) || "{}");
+    return {
+      uiFont: isUiFont(saved.uiFont) ? saved.uiFont : defaultPreference.uiFont,
+      editorFont: isEditorFont(saved.editorFont) ? saved.editorFont : defaultPreference.editorFont
+    };
+  } catch {
+    return defaultPreference;
+  }
+}
+
+const preference = writable<AppearancePreference>(readPreference());
+export const appearancePreference = readonly(preference);
+
+function applyPreference(value: AppearancePreference) {
   if (typeof document === "undefined") return;
 
-  const uiFont = isUiFont(value?.ui_font) ? value.ui_font : defaultAppearance.ui_font;
-  const editorFont = isEditorFont(value?.editor_font)
-    ? value.editor_font
-    : defaultAppearance.editor_font;
-
-  document.documentElement.style.setProperty("--app-font-family", uiFontFamilies[uiFont]);
-  document.documentElement.style.setProperty("--app-font-weight", uiFontWeights[uiFont]);
+  document.documentElement.style.setProperty("--app-font-family", uiFontFamilies[value.uiFont]);
+  document.documentElement.style.setProperty("--app-font-weight", uiFontWeights[value.uiFont]);
   document.documentElement.style.setProperty(
     "--editor-font-family",
-    editorFontFamilies[editorFont]
+    editorFontFamilies[value.editorFont]
   );
-  document.documentElement.style.setProperty("--editor-font-weight", editorFontWeights[editorFont]);
+  document.documentElement.style.setProperty(
+    "--editor-font-weight",
+    editorFontWeights[value.editorFont]
+  );
+}
+
+preference.subscribe((value) => {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(value));
+  } catch {
+    // Keep the appearance preference working for this session when storage is unavailable.
+  }
+  applyPreference(value);
+});
+
+export function setUiFont(value: UiFont) {
+  preference.update((current) => ({ ...current, uiFont: value }));
+}
+
+export function setEditorFont(value: EditorFont) {
+  preference.update((current) => ({ ...current, editorFont: value }));
 }

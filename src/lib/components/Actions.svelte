@@ -5,7 +5,7 @@
   import { refresh } from "../../store";
   import { obscure } from "../../persisted_store";
   import { goto } from "$app/navigation";
-  import ThemeSwitcher from "./ThemeSwitcher.svelte";
+  import FontSettings from "./FontSettings.svelte";
   import DataDirectorySetting from "./DataDirectorySetting.svelte";
 
   async function syncWithLoader(request: Record<string, any>) {
@@ -92,7 +92,7 @@
         <span>Update Mutual Fund Portfolios</span></a
       >
       <hr class="dropdown-divider" />
-      <ThemeSwitcher menuItem />
+      <FontSettings />
       <hr class="dropdown-divider" />
       <a on:click={toggleFullscreen} class="dropdown-item icon-text">
         <span class="icon is-small">
