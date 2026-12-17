@@ -10,11 +10,13 @@ import (
 )
 
 const minimizedArgument = "--minimized"
+const DefaultWebPort = 7500
 
-// Settings are the tray-related preferences exposed to the desktop UI.
+// Settings are the desktop preferences exposed to the desktop UI.
 type Settings struct {
 	CloseToTray  bool `json:"closeToTray"`
 	StartOnLogin bool `json:"startOnLogin"`
+	WebPort      int  `json:"webPort"`
 }
 
 // Supported reports whether this build has a system tray implementation.
@@ -30,10 +32,28 @@ func settingsPath() (string, error) {
 	return filepath.Join(configDir, "paisa", "tray.json"), nil
 }
 
-// LoadSettings reads persisted close behavior and the operating system's
-// autostart setting. Closing to the tray is enabled by default.
+// LoadSettings reads persisted desktop preferences and the operating system's
+// autostart setting. Closing to the tray is enabled by default and web hosting
+// uses port 7500 by default.
 func LoadSettings() (Settings, error) {
-	settings := Settings{CloseToTray: true}
+	settings, err := loadPreferences()
+	if err != nil {
+		return settings, err
+	}
+	settings.StartOnLogin, err = IsStartOnLoginEnabled()
+	if err != nil {
+		return settings, err
+	}
+	return settings, nil
+}
+
+type storedSettings struct {
+	CloseToTray *bool `json:"closeToTray"`
+	WebPort     *int  `json:"webPort"`
+}
+
+func loadPreferences() (Settings, error) {
+	settings := Settings{CloseToTray: true, WebPort: DefaultWebPort}
 	path, err := settingsPath()
 	if err != nil {
 		return settings, err
@@ -43,26 +63,48 @@ func LoadSettings() (Settings, error) {
 		return settings, fmt.Errorf("read tray settings %q: %w", path, err)
 	}
 	if err == nil {
-		var stored struct {
-			CloseToTray *bool `json:"closeToTray"`
-		}
+		var stored storedSettings
 		if err := json.Unmarshal(content, &stored); err != nil {
 			return settings, fmt.Errorf("parse tray settings %q: %w", path, err)
 		}
 		if stored.CloseToTray != nil {
 			settings.CloseToTray = *stored.CloseToTray
 		}
-	}
-
-	settings.StartOnLogin, err = IsStartOnLoginEnabled()
-	if err != nil {
-		return settings, err
+		if stored.WebPort != nil && validWebPort(*stored.WebPort) {
+			settings.WebPort = *stored.WebPort
+		}
 	}
 	return settings, nil
 }
 
 // SaveCloseToTray persists the window-close behavior.
 func SaveCloseToTray(enabled bool) error {
+	settings, err := loadPreferences()
+	if err != nil {
+		return err
+	}
+	settings.CloseToTray = enabled
+	return savePreferences(settings)
+}
+
+// SaveWebPort persists the desktop app's local web server port.
+func SaveWebPort(port int) error {
+	if !validWebPort(port) {
+		return fmt.Errorf("web server port must be between 1 and 65535")
+	}
+	settings, err := loadPreferences()
+	if err != nil {
+		return err
+	}
+	settings.WebPort = port
+	return savePreferences(settings)
+}
+
+func validWebPort(port int) bool {
+	return port >= 1 && port <= 65535
+}
+
+func savePreferences(settings Settings) error {
 	path, err := settingsPath()
 	if err != nil {
 		return err
@@ -72,7 +114,8 @@ func SaveCloseToTray(enabled bool) error {
 	}
 	content, err := json.MarshalIndent(struct {
 		CloseToTray bool `json:"closeToTray"`
-	}{CloseToTray: enabled}, "", "  ")
+		WebPort     int  `json:"webPort"`
+	}{CloseToTray: settings.CloseToTray, WebPort: settings.WebPort}, "", "  ")
 	if err != nil {
 		return fmt.Errorf("encode tray settings: %w", err)
 	}

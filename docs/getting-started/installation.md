@@ -13,6 +13,8 @@ the primary difference being how the user interface is launched.
 
 The Linux and Windows desktop app adds a system tray menu. Closing the window keeps Paisa running in the tray by default; use the three-dot menu to change that behavior or quit completely. The same menu can start Paisa minimized when you sign in. Launching Paisa normally opens the full window, and launching it again restores the existing window.
 
+The desktop app also serves the web UI at [http://127.0.0.1:7500](http://127.0.0.1:7500) by default. Change the **Web UI port** in the three-dot menu to use another local port. The web UI stays available while Paisa is hidden in the tray and stops when you quit the app.
+
 === "Linux"
 
     * Download the prebuilt [binary](https://github.com/ananthakumaran/paisa/releases/latest) named `paisa-app-linux-amd64.deb`

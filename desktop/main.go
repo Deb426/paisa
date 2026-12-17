@@ -40,6 +40,8 @@ func main() {
 	}
 
 	app := NewApp()
+	webHandler := server.Build(&app.db, false).Handler()
+	app.setWebHandler(webHandler)
 
 	cmd.InitLogger(true, &logger.Hook{
 		Ctx: &app.ctx,
@@ -61,7 +63,7 @@ func main() {
 	err := wails.Run(&options.App{
 		Title: "Paisa",
 		AssetServer: &assetserver.Options{
-			Handler: server.Build(&app.db, false).Handler(),
+			Handler: webHandler,
 		},
 		BackgroundColour: &options.RGBA{R: 250, G: 250, B: 250, A: 1},
 		OnStartup:        app.startup,

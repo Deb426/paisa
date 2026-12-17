@@ -33,8 +33,15 @@
   let showLogout = isLoggedIn();
   let isFullscreen = false;
   let desktopApp: DesktopApp = null;
+  let showDesktopSettings = false;
   let showTrayControls = false;
-  let traySettings: TraySettings = { closeToTray: true, startOnLogin: false };
+  let webPortDraft = 7500;
+  let traySettings: TraySettings = {
+    closeToTray: true,
+    startOnLogin: false,
+    webPort: 7500,
+    webServerRunning: false
+  };
 
   onMount(() => {
     const updateFullscreen = () => {
@@ -48,22 +55,24 @@
 
     let stopListening = () => {};
     const app = window.go?.main?.App;
-    if (app?.SupportsTray && app.GetTraySettings) {
+    if (app?.GetTraySettings) {
+      desktopApp = app;
+      showDesktopSettings = true;
+      if (typeof runtime !== "undefined" && runtime.EventsOn) {
+        stopListening = runtime.EventsOn("paisa:tray-settings", (settings: TraySettings) => {
+          if (settings.webPort !== traySettings.webPort) webPortDraft = settings.webPort;
+          traySettings = settings;
+        });
+      }
       (async () => {
         try {
-          if (!(await app.SupportsTray())) return;
-          desktopApp = app;
-          showTrayControls = true;
           traySettings = await app.GetTraySettings();
+          webPortDraft = traySettings.webPort;
+          showTrayControls = app.SupportsTray ? await app.SupportsTray() : false;
         } catch (error) {
           showTraySettingsError(error);
         }
       })();
-      if (typeof runtime !== "undefined" && runtime.EventsOn) {
-        stopListening = runtime.EventsOn("paisa:tray-settings", (settings: TraySettings) => {
-          traySettings = settings;
-        });
-      }
     }
 
     return () => {
@@ -75,7 +84,7 @@
   function showTraySettingsError(error: unknown) {
     const message = error instanceof Error ? error.message : String(error);
     toast.toast({
-      message: `Could not update tray settings: ${message}`,
+      message: `Could not update desktop settings: ${message}`,
       type: "is-danger",
       duration: 7000
     });
@@ -119,6 +128,30 @@
     desktopApp?.QuitCompletely?.();
   }
 
+  async function saveWebPort() {
+    const port = Number(webPortDraft);
+    if (!Number.isInteger(port) || port < 1 || port > 65535) {
+      showTraySettingsError("Choose a port between 1 and 65535.");
+      return;
+    }
+    if (!desktopApp?.SetWebPort || !desktopApp.GetTraySettings) return;
+
+    try {
+      await desktopApp.SetWebPort(port);
+      traySettings = await desktopApp.GetTraySettings();
+      webPortDraft = traySettings.webPort;
+    } catch (error) {
+      webPortDraft = traySettings.webPort;
+      showTraySettingsError(error);
+    }
+  }
+
+  function openWebUI() {
+    if (traySettings.webServerRunning && typeof runtime !== "undefined") {
+      runtime.BrowserOpenURL(`http://127.0.0.1:${traySettings.webPort}`);
+    }
+  }
+
   async function toggleFullscreen() {
     if (typeof runtime !== "undefined" && runtime.WindowFullscreen && runtime.WindowUnfullscreen) {
       const currentFullscreen = runtime.WindowIsFullscreen
@@ -153,6 +186,39 @@
   <div class="dropdown-menu" id="dropdown-menu4" role="menu">
     <div class="dropdown-content">
       <DataDirectorySetting compact />
+      {#if showDesktopSettings}
+        <div class="dropdown-item">
+          <form on:submit|preventDefault={saveWebPort}>
+            <label class="label is-small mb-1" for="web-ui-port">Web UI port</label>
+            <div class="field has-addons mb-1">
+              <div class="control">
+                <input
+                  id="web-ui-port"
+                  class="input is-small"
+                  type="number"
+                  min="1"
+                  max="65535"
+                  step="1"
+                  bind:value={webPortDraft}
+                />
+              </div>
+              <div class="control">
+                <button class="button is-small is-link" type="submit">Apply</button>
+              </div>
+            </div>
+          </form>
+          {#if traySettings.webServerRunning}
+            <p class="help">
+              Serving at 127.0.0.1:{traySettings.webPort}
+              <button class="button is-text is-small p-0 ml-1" on:click={openWebUI}>Open</button>
+            </p>
+          {:else if traySettings.webServerError}
+            <p class="help is-danger">Not serving: {traySettings.webServerError}</p>
+          {:else}
+            <p class="help">Starting at 127.0.0.1:{traySettings.webPort}</p>
+          {/if}
+        </div>
+      {/if}
       {#if showTrayControls}
         <a class="dropdown-item icon-text">
           <label for="close-to-tray" class="cursor-pointer w-full inline-block">

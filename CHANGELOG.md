@@ -4,6 +4,10 @@ This history combines releases from this fork with upstream Paisa changes includ
 
 ### Unreleased
 
+### 0.8.9.6 (2026-12-17)
+
+* Serve the web UI from the desktop app on a configurable localhost port, including while the window is hidden in the tray.
+
 ### 0.8.9.5 (2026-12-17)
 
 * Keep the desktop app available in the system tray, with configurable close behavior, login startup, and a full-window restore on relaunch ([#39](https://github.com/Deb426/paisa/issues/39)).

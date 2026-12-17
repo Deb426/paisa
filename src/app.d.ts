@@ -52,6 +52,9 @@ interface Runtime {
 interface TraySettings {
   closeToTray: boolean;
   startOnLogin: boolean;
+  webPort: number;
+  webServerRunning: boolean;
+  webServerError?: string;
 }
 
 interface DesktopApp {
@@ -61,6 +64,7 @@ interface DesktopApp {
   GetTraySettings?: () => Promise<TraySettings>;
   SetCloseToTray?: (enabled: boolean) => Promise<void>;
   SetStartOnLogin?: (enabled: boolean) => Promise<void>;
+  SetWebPort?: (port: number) => Promise<void>;
   QuitCompletely?: () => void;
 }
 

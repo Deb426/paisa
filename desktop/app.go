@@ -2,12 +2,17 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
+	"net"
+	"net/http"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/ananthakumaran/paisa/internal/config"
 	"github.com/wailsapp/wails/v2/pkg/runtime"
@@ -23,21 +28,41 @@ import (
 
 // App struct
 type App struct {
-	ctx            context.Context
-	db             gorm.DB
-	traySettingsMu sync.RWMutex
-	traySettings   tray.Settings
-	quitting       bool
-	trayStop       chan struct{}
-	trayStopOnce   sync.Once
+	ctx             context.Context
+	db              gorm.DB
+	traySettingsMu  sync.RWMutex
+	traySettings    tray.Settings
+	quitting        bool
+	trayStop        chan struct{}
+	trayStopOnce    sync.Once
+	webPortChangeMu sync.Mutex
+	webServerMu     sync.RWMutex
+	webHandler      http.Handler
+	webServer       *http.Server
+	webServerPort   int
+	webServerError  string
+}
+
+type DesktopSettings struct {
+	CloseToTray      bool   `json:"closeToTray"`
+	StartOnLogin     bool   `json:"startOnLogin"`
+	WebPort          int    `json:"webPort"`
+	WebServerRunning bool   `json:"webServerRunning"`
+	WebServerError   string `json:"webServerError,omitempty"`
 }
 
 // NewApp creates a new App application struct
 func NewApp() *App {
 	return &App{
-		traySettings: tray.Settings{CloseToTray: true},
+		traySettings: tray.Settings{CloseToTray: true, WebPort: tray.DefaultWebPort},
 		trayStop:     make(chan struct{}),
 	}
+}
+
+func (a *App) setWebHandler(handler http.Handler) {
+	a.webServerMu.Lock()
+	a.webHandler = handler
+	a.webServerMu.Unlock()
 }
 
 // startup is called when the app starts. The context is saved
@@ -79,12 +104,26 @@ func (a *App) startup(ctx context.Context) {
 	model.AutoMigrate(db)
 
 	a.db = *db
+	webPort := a.GetTraySettings().WebPort
+	if err := a.startLocalWebServer(webPort); err != nil {
+		log.Errorf("Could not serve Paisa at http://127.0.0.1:%d: %s", webPort, err)
+	}
 }
 
-func (a *App) GetTraySettings() tray.Settings {
+func (a *App) GetTraySettings() DesktopSettings {
 	a.traySettingsMu.RLock()
-	defer a.traySettingsMu.RUnlock()
-	return a.traySettings
+	settings := a.traySettings
+	a.traySettingsMu.RUnlock()
+
+	a.webServerMu.RLock()
+	defer a.webServerMu.RUnlock()
+	return DesktopSettings{
+		CloseToTray:      settings.CloseToTray,
+		StartOnLogin:     settings.StartOnLogin,
+		WebPort:          settings.WebPort,
+		WebServerRunning: a.webServer != nil,
+		WebServerError:   a.webServerError,
+	}
 }
 
 func (a *App) SupportsTray() bool {
@@ -100,9 +139,8 @@ func (a *App) SetCloseToTray(enabled bool) error {
 	}
 	a.traySettingsMu.Lock()
 	a.traySettings.CloseToTray = enabled
-	settings := a.traySettings
 	a.traySettingsMu.Unlock()
-	a.emitTraySettings(settings)
+	a.emitTraySettings(a.GetTraySettings())
 	return nil
 }
 
@@ -115,11 +153,139 @@ func (a *App) SetStartOnLogin(enabled bool) error {
 	}
 	a.traySettingsMu.Lock()
 	a.traySettings.StartOnLogin = enabled
-	settings := a.traySettings
 	a.traySettingsMu.Unlock()
 	refreshTrayAutostart(enabled)
-	a.emitTraySettings(settings)
+	a.emitTraySettings(a.GetTraySettings())
 	return nil
+}
+
+func (a *App) SetWebPort(port int) error {
+	if port < 1 || port > 65535 {
+		return fmt.Errorf("web server port must be between 1 and 65535")
+	}
+
+	a.webPortChangeMu.Lock()
+	defer a.webPortChangeMu.Unlock()
+
+	a.webServerMu.RLock()
+	alreadyServing := a.webServer != nil && a.webServerPort == port
+	a.webServerMu.RUnlock()
+	if alreadyServing {
+		return nil
+	}
+
+	webServer, listener, err := a.prepareLocalWebServer(port)
+	if err != nil {
+		a.recordWebServerError(err)
+		a.emitTraySettings(a.GetTraySettings())
+		return err
+	}
+	if err := tray.SaveWebPort(port); err != nil {
+		_ = listener.Close()
+		return err
+	}
+
+	a.installLocalWebServer(webServer, listener, port)
+	a.traySettingsMu.Lock()
+	a.traySettings.WebPort = port
+	a.traySettingsMu.Unlock()
+	a.emitTraySettings(a.GetTraySettings())
+	return nil
+}
+
+func (a *App) startLocalWebServer(port int) error {
+	a.webPortChangeMu.Lock()
+	defer a.webPortChangeMu.Unlock()
+
+	webServer, listener, err := a.prepareLocalWebServer(port)
+	if err != nil {
+		a.recordWebServerError(err)
+		return err
+	}
+	a.installLocalWebServer(webServer, listener, port)
+	return nil
+}
+
+func (a *App) prepareLocalWebServer(port int) (*http.Server, net.Listener, error) {
+	a.webServerMu.RLock()
+	handler := a.webHandler
+	a.webServerMu.RUnlock()
+	if handler == nil {
+		return nil, nil, fmt.Errorf("web server is not initialized")
+	}
+
+	address := net.JoinHostPort("127.0.0.1", strconv.Itoa(port))
+	listener, err := net.Listen("tcp", address)
+	if err != nil {
+		return nil, nil, fmt.Errorf("listen on %s: %w", address, err)
+	}
+	return &http.Server{
+		Addr:              address,
+		Handler:           handler,
+		ReadHeaderTimeout: 10 * time.Second,
+	}, listener, nil
+}
+
+func (a *App) installLocalWebServer(webServer *http.Server, listener net.Listener, port int) {
+	a.webServerMu.Lock()
+	previous := a.webServer
+	a.webServer = webServer
+	a.webServerPort = port
+	a.webServerError = ""
+	a.webServerMu.Unlock()
+
+	log.Infof("Serving Paisa web UI at http://127.0.0.1:%d", port)
+	go func() {
+		if err := webServer.Serve(listener); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			a.webServerMu.Lock()
+			active := a.webServer == webServer
+			if active {
+				a.webServer = nil
+				a.webServerPort = 0
+				a.webServerError = err.Error()
+			}
+			a.webServerMu.Unlock()
+			log.Errorf("Paisa web server stopped: %s", err)
+			if active {
+				a.emitTraySettings(a.GetTraySettings())
+			}
+		}
+	}()
+
+	if previous != nil {
+		go shutdownLocalWebServer(previous)
+	}
+}
+
+func (a *App) recordWebServerError(err error) {
+	a.webServerMu.Lock()
+	if a.webServer == nil {
+		a.webServerError = err.Error()
+	}
+	a.webServerMu.Unlock()
+}
+
+func shutdownLocalWebServer(webServer *http.Server) {
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if err := webServer.Shutdown(ctx); err != nil {
+		log.Warnf("Could not gracefully stop Paisa web server: %s", err)
+		_ = webServer.Close()
+	}
+}
+
+func (a *App) stopLocalWebServer() {
+	a.webPortChangeMu.Lock()
+	defer a.webPortChangeMu.Unlock()
+
+	a.webServerMu.Lock()
+	webServer := a.webServer
+	a.webServer = nil
+	a.webServerPort = 0
+	a.webServerMu.Unlock()
+	if webServer != nil {
+		shutdownLocalWebServer(webServer)
+	}
 }
 
 func (a *App) QuitCompletely() {
@@ -163,11 +329,12 @@ func (a *App) secondInstanceLaunched(args []string) {
 }
 
 func (a *App) shutdown(context.Context) {
+	a.stopLocalWebServer()
 	a.trayStopOnce.Do(func() { close(a.trayStop) })
 	stopTray()
 }
 
-func (a *App) emitTraySettings(settings tray.Settings) {
+func (a *App) emitTraySettings(settings DesktopSettings) {
 	a.traySettingsMu.RLock()
 	ctx := a.ctx
 	a.traySettingsMu.RUnlock()
