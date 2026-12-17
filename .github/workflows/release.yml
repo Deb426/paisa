@@ -53,7 +53,9 @@ jobs:
             libsqlite3-dev \
             libgtk-3-dev \
             libayatana-appindicator3-dev \
-            libwebkit2gtk-4.1-dev
+            libwebkit2gtk-4.1-dev \
+            xvfb \
+            xauth
 
       - name: Install Nix
         uses: cachix/install-nix-action@v31
@@ -85,7 +87,7 @@ jobs:
           go install "github.com/wailsapp/wails/v2/cmd/wails@$(go list -m -f '{{.Version}}' github.com/wailsapp/wails/v2)"
           jq --arg version "$VERSION" '.Info.productVersion = $version' wails.json > wails.tmp.json
           mv wails.tmp.json wails.json
-          wails build -nosyncgomod -tags webkit2_41 -ldflags "-X github.com/ananthakumaran/paisa/internal/version.Version=${VERSION}"
+          xvfb-run -a wails build -nosyncgomod -tags webkit2_41 -ldflags "-X github.com/ananthakumaran/paisa/internal/version.Version=${VERSION}"
           test -x build/bin/Paisa
 
       - name: Build CLI package
