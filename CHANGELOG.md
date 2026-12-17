@@ -4,6 +4,10 @@ This history combines releases from this fork with upstream Paisa changes includ
 
 ### Unreleased
 
+### 0.8.9.7 (2026-12-17)
+
+* Bind the desktop web server to all interfaces by default so it can be reached through LAN and Tailscale addresses.
+
 ### 0.8.9.6 (2026-12-17)
 
 * Serve the web UI from the desktop app on a configurable localhost port, including while the window is hidden in the tray.

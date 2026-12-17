@@ -53,6 +53,7 @@ interface TraySettings {
   closeToTray: boolean;
   startOnLogin: boolean;
   webPort: number;
+  webURL: string;
   webServerRunning: boolean;
   webServerError?: string;
 }

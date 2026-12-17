@@ -40,6 +40,7 @@
     closeToTray: true,
     startOnLogin: false,
     webPort: 7500,
+    webURL: "http://127.0.0.1:7500",
     webServerRunning: false
   };
 
@@ -148,7 +149,7 @@
 
   function openWebUI() {
     if (traySettings.webServerRunning && typeof runtime !== "undefined") {
-      runtime.BrowserOpenURL(`http://127.0.0.1:${traySettings.webPort}`);
+      runtime.BrowserOpenURL(traySettings.webURL);
     }
   }
 
@@ -209,13 +210,13 @@
           </form>
           {#if traySettings.webServerRunning}
             <p class="help">
-              Serving at 127.0.0.1:{traySettings.webPort}
+              Serving on all interfaces on port {traySettings.webPort}
               <button class="button is-text is-small p-0 ml-1" on:click={openWebUI}>Open</button>
             </p>
           {:else if traySettings.webServerError}
             <p class="help is-danger">Not serving: {traySettings.webServerError}</p>
           {:else}
-            <p class="help">Starting at 127.0.0.1:{traySettings.webPort}</p>
+            <p class="help">Starting on all interfaces on port {traySettings.webPort}</p>
           {/if}
         </div>
       {/if}

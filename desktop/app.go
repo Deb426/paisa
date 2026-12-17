@@ -47,6 +47,7 @@ type DesktopSettings struct {
 	CloseToTray      bool   `json:"closeToTray"`
 	StartOnLogin     bool   `json:"startOnLogin"`
 	WebPort          int    `json:"webPort"`
+	WebURL           string `json:"webURL"`
 	WebServerRunning bool   `json:"webServerRunning"`
 	WebServerError   string `json:"webServerError,omitempty"`
 }
@@ -104,9 +105,9 @@ func (a *App) startup(ctx context.Context) {
 	model.AutoMigrate(db)
 
 	a.db = *db
-	webPort := a.GetTraySettings().WebPort
-	if err := a.startLocalWebServer(webPort); err != nil {
-		log.Errorf("Could not serve Paisa at http://127.0.0.1:%d: %s", webPort, err)
+	settings := a.GetTraySettings()
+	if err := a.startLocalWebServer(settings.WebPort); err != nil {
+		log.Errorf("Could not serve Paisa on 0.0.0.0:%d: %s", settings.WebPort, err)
 	}
 }
 
@@ -117,10 +118,15 @@ func (a *App) GetTraySettings() DesktopSettings {
 
 	a.webServerMu.RLock()
 	defer a.webServerMu.RUnlock()
+	webPort := settings.WebPort
+	if a.webServer != nil {
+		webPort = a.webServerPort
+	}
 	return DesktopSettings{
 		CloseToTray:      settings.CloseToTray,
 		StartOnLogin:     settings.StartOnLogin,
 		WebPort:          settings.WebPort,
+		WebURL:           localWebURL(webPort),
 		WebServerRunning: a.webServer != nil,
 		WebServerError:   a.webServerError,
 	}
@@ -214,7 +220,7 @@ func (a *App) prepareLocalWebServer(port int) (*http.Server, net.Listener, error
 		return nil, nil, fmt.Errorf("web server is not initialized")
 	}
 
-	address := net.JoinHostPort("127.0.0.1", strconv.Itoa(port))
+	address := net.JoinHostPort("0.0.0.0", strconv.Itoa(port))
 	listener, err := net.Listen("tcp", address)
 	if err != nil {
 		return nil, nil, fmt.Errorf("listen on %s: %w", address, err)
@@ -234,7 +240,7 @@ func (a *App) installLocalWebServer(webServer *http.Server, listener net.Listene
 	a.webServerError = ""
 	a.webServerMu.Unlock()
 
-	log.Infof("Serving Paisa web UI at http://127.0.0.1:%d", port)
+	log.Infof("Serving Paisa web UI on 0.0.0.0:%d", port)
 	go func() {
 		if err := webServer.Serve(listener); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			a.webServerMu.Lock()
@@ -263,6 +269,10 @@ func (a *App) recordWebServerError(err error) {
 		a.webServerError = err.Error()
 	}
 	a.webServerMu.Unlock()
+}
+
+func localWebURL(port int) string {
+	return "http://127.0.0.1:" + strconv.Itoa(port)
 }
 
 func shutdownLocalWebServer(webServer *http.Server) {
