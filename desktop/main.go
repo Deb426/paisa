@@ -8,6 +8,7 @@ import (
 	"github.com/ananthakumaran/paisa/cmd"
 	"github.com/ananthakumaran/paisa/desktop/logger"
 	"github.com/ananthakumaran/paisa/internal/server"
+	"github.com/ananthakumaran/paisa/internal/tray"
 	"github.com/ananthakumaran/paisa/internal/version"
 	"github.com/shopspring/decimal"
 	log "github.com/sirupsen/logrus"
@@ -47,6 +48,16 @@ func main() {
 			log.FatalLevel,
 		},
 	})
+	registerTray(app)
+	var instanceLock *options.SingleInstanceLock
+	if tray.Supported() {
+		instanceLock = &options.SingleInstanceLock{
+			UniqueId: "fyi.paisa.desktop.3f1802bb-e7ca-4678-a840-0d5cb5d2b935",
+			OnSecondInstanceLaunch: func(data options.SecondInstanceData) {
+				app.secondInstanceLaunched(data.Args)
+			},
+		}
+	}
 	err := wails.Run(&options.App{
 		Title: "Paisa",
 		AssetServer: &assetserver.Options{
@@ -54,10 +65,14 @@ func main() {
 		},
 		BackgroundColour: &options.RGBA{R: 250, G: 250, B: 250, A: 1},
 		OnStartup:        app.startup,
+		OnShutdown:       app.shutdown,
+		OnBeforeClose:    app.beforeClose,
 		Bind: []interface{}{
 			app,
 		},
 		WindowStartState:         options.Maximised,
+		StartHidden:              isMinimizedLaunch(),
+		SingleInstanceLock:       instanceLock,
 		EnableDefaultContextMenu: true,
 		Logger:                   &logger.Logger{},
 		Mac: &mac.Options{

@@ -11,6 +11,8 @@ the primary difference being how the user interface is launched.
 
 ## Desktop Application
 
+The Linux and Windows desktop app adds a system tray menu. Closing the window keeps Paisa running in the tray by default; use the three-dot menu to change that behavior or quit completely. The same menu can start Paisa minimized when you sign in. Launching Paisa normally opens the full window, and launching it again restores the existing window.
+
 === "Linux"
 
     * Download the prebuilt [binary](https://github.com/ananthakumaran/paisa/releases/latest) named `paisa-app-linux-amd64.deb`
@@ -58,7 +60,7 @@ the primary difference being how the user interface is launched.
 
 ## CLI
 
-Prebuilt CLI binaries are omitted from standard releases. A release with CLI binaries can be prepared on request.
+CLI packages are included in standard releases for Ubuntu and Windows. Each released CLI binary bundles Ledger, so Ledger does not need to be installed separately.
 
 !!! tip
 
@@ -88,7 +90,7 @@ related files in a folder named `paisa` which will be located in your
 === "Windows"
 
     ```pwsh-session
-    PS C:\Users\john> .\paisa.exe serve
+    PS C:\Users\john> .\paisa-cli-windows-amd64.exe serve
     ```
 
 Go to [http://127.0.0.1:7500](http://127.0.0.1:7500). Read the [tutorial](./tutorial.md) to learn

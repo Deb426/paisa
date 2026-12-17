@@ -46,11 +46,22 @@ interface Runtime {
   WindowFullscreen?: () => void;
   WindowUnfullscreen?: () => void;
   WindowIsFullscreen?: () => Promise<boolean>;
+  EventsOn?: (eventName: string, callback: (...data: any[]) => void) => () => void;
+}
+
+interface TraySettings {
+  closeToTray: boolean;
+  startOnLogin: boolean;
 }
 
 interface DesktopApp {
   GetDataDirectory: () => Promise<string>;
   ChooseDataDirectory: () => Promise<string>;
+  SupportsTray?: () => Promise<boolean>;
+  GetTraySettings?: () => Promise<TraySettings>;
+  SetCloseToTray?: (enabled: boolean) => Promise<void>;
+  SetStartOnLogin?: (enabled: boolean) => Promise<void>;
+  QuitCompletely?: () => void;
 }
 
 interface WailsBindings {

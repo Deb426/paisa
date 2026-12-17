@@ -11,7 +11,7 @@ android {
         minSdk 30
         targetSdk 35
         versionCode 6
-        versionName System.getenv("PAISA_VERSION") ?: "0.8.9.2"
+        versionName System.getenv("PAISA_VERSION") ?: "0.8.9.5"
     }
 
     sourceSets {

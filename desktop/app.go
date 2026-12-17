@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 
 	"github.com/ananthakumaran/paisa/internal/config"
 	"github.com/wailsapp/wails/v2/pkg/runtime"
@@ -15,25 +16,45 @@ import (
 
 	"github.com/ananthakumaran/paisa/cmd"
 	"github.com/ananthakumaran/paisa/internal/model"
+	"github.com/ananthakumaran/paisa/internal/tray"
 	"github.com/ananthakumaran/paisa/internal/utils"
 	log "github.com/sirupsen/logrus"
 )
 
 // App struct
 type App struct {
-	ctx context.Context
-	db  gorm.DB
+	ctx            context.Context
+	db             gorm.DB
+	traySettingsMu sync.RWMutex
+	traySettings   tray.Settings
+	quitting       bool
+	trayStop       chan struct{}
+	trayStopOnce   sync.Once
 }
 
 // NewApp creates a new App application struct
 func NewApp() *App {
-	return &App{}
+	return &App{
+		traySettings: tray.Settings{CloseToTray: true},
+		trayStop:     make(chan struct{}),
+	}
 }
 
 // startup is called when the app starts. The context is saved
 // so we can call the runtime methods
 func (a *App) startup(ctx context.Context) {
+	a.traySettingsMu.Lock()
 	a.ctx = ctx
+	a.traySettingsMu.Unlock()
+	if settings, err := tray.LoadSettings(); err != nil {
+		log.Warnf("Could not load tray settings: %s", err)
+	} else {
+		a.traySettingsMu.Lock()
+		a.traySettings = settings
+		a.traySettingsMu.Unlock()
+	}
+	refreshTrayAutostart(a.GetTraySettings().StartOnLogin)
+
 	dataDirectory, err := config.LoadDataDirectoryPreference()
 	if err != nil {
 		log.Fatal("Failed to read the Paisa data directory setting: ", err)
@@ -46,7 +67,9 @@ func (a *App) startup(ctx context.Context) {
 		log.Fatal("Failed to clear the Paisa data directory setting: ", err)
 	}
 	cmd.InitConfig()
-	runtime.WindowMaximise(ctx)
+	if !isMinimizedLaunch() {
+		runtime.WindowMaximise(ctx)
+	}
 
 	db, err := utils.OpenDB()
 	if err != nil {
@@ -56,6 +79,114 @@ func (a *App) startup(ctx context.Context) {
 	model.AutoMigrate(db)
 
 	a.db = *db
+}
+
+func (a *App) GetTraySettings() tray.Settings {
+	a.traySettingsMu.RLock()
+	defer a.traySettingsMu.RUnlock()
+	return a.traySettings
+}
+
+func (a *App) SupportsTray() bool {
+	return tray.Supported()
+}
+
+func (a *App) SetCloseToTray(enabled bool) error {
+	if !tray.Supported() {
+		return fmt.Errorf("tray controls are supported on Ubuntu and Windows")
+	}
+	if err := tray.SaveCloseToTray(enabled); err != nil {
+		return err
+	}
+	a.traySettingsMu.Lock()
+	a.traySettings.CloseToTray = enabled
+	settings := a.traySettings
+	a.traySettingsMu.Unlock()
+	a.emitTraySettings(settings)
+	return nil
+}
+
+func (a *App) SetStartOnLogin(enabled bool) error {
+	if !tray.Supported() {
+		return fmt.Errorf("starting Paisa at login is supported on Ubuntu and Windows")
+	}
+	if err := tray.SetStartOnLoginEnabled(enabled); err != nil {
+		return err
+	}
+	a.traySettingsMu.Lock()
+	a.traySettings.StartOnLogin = enabled
+	settings := a.traySettings
+	a.traySettingsMu.Unlock()
+	refreshTrayAutostart(enabled)
+	a.emitTraySettings(settings)
+	return nil
+}
+
+func (a *App) QuitCompletely() {
+	a.traySettingsMu.Lock()
+	a.quitting = true
+	ctx := a.ctx
+	a.traySettingsMu.Unlock()
+	if ctx != nil {
+		runtime.Quit(ctx)
+	}
+}
+
+func (a *App) showWindow() {
+	a.traySettingsMu.RLock()
+	ctx := a.ctx
+	a.traySettingsMu.RUnlock()
+	if ctx == nil {
+		return
+	}
+	runtime.WindowShow(ctx)
+	runtime.WindowUnminimise(ctx)
+	runtime.WindowMaximise(ctx)
+}
+
+func (a *App) beforeClose(ctx context.Context) bool {
+	a.traySettingsMu.RLock()
+	closeToTray := a.traySettings.CloseToTray
+	quitting := a.quitting
+	a.traySettingsMu.RUnlock()
+	if !tray.Supported() || !closeToTray || quitting {
+		return false
+	}
+	runtime.WindowHide(ctx)
+	return true
+}
+
+func (a *App) secondInstanceLaunched(args []string) {
+	if !containsMinimizedArgument(args) {
+		a.showWindow()
+	}
+}
+
+func (a *App) shutdown(context.Context) {
+	a.trayStopOnce.Do(func() { close(a.trayStop) })
+	stopTray()
+}
+
+func (a *App) emitTraySettings(settings tray.Settings) {
+	a.traySettingsMu.RLock()
+	ctx := a.ctx
+	a.traySettingsMu.RUnlock()
+	if ctx != nil {
+		runtime.EventsEmit(ctx, "paisa:tray-settings", settings)
+	}
+}
+
+func isMinimizedLaunch() bool {
+	return containsMinimizedArgument(os.Args[1:])
+}
+
+func containsMinimizedArgument(args []string) bool {
+	for _, arg := range args {
+		if arg == "--minimized" {
+			return true
+		}
+	}
+	return false
 }
 
 func (a *App) GetDataDirectory() string {

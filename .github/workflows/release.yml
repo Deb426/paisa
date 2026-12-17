@@ -10,11 +10,6 @@ on:
         description: "Existing version tag to build and release (for example v0.8.6.3)"
         required: true
         type: string
-      build_cli:
-        description: "Also build and publish the CLI packages"
-        required: false
-        default: false
-        type: boolean
 
 permissions:
   contents: write
@@ -57,6 +52,7 @@ jobs:
             sqlite3 \
             libsqlite3-dev \
             libgtk-3-dev \
+            libayatana-appindicator3-dev \
             libwebkit2gtk-4.1-dev
 
       - name: Install Nix
@@ -80,6 +76,7 @@ jobs:
         run: |
           nix-build ledger.nix
           install -m 0755 ./result/bin/ledger internal/binary/ledger
+          test -s internal/binary/ledger
 
       - name: Build Ubuntu desktop application
         run: |
@@ -91,8 +88,7 @@ jobs:
           wails build -nosyncgomod -tags webkit2_41 -ldflags "-X github.com/ananthakumaran/paisa/internal/version.Version=${VERSION}"
           test -x build/bin/Paisa
 
-      - name: Build CLI package (manual opt-in)
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_cli }}
+      - name: Build CLI package
         env:
           CGO_ENABLED: "1"
         run: |
@@ -114,8 +110,7 @@ jobs:
           sed -i "s/^Version:.*/Version: ${VERSION}/" "$PKG/DEBIAN/control"
           dpkg-deb --root-owner-group --build "$PKG" "dist/paisa_${VERSION}_amd64.deb"
 
-      - name: Package CLI for Ubuntu (manual opt-in)
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_cli }}
+      - name: Package CLI for Ubuntu
         run: |
           set -euo pipefail
           TAG="${GITHUB_REF_NAME}"
@@ -123,7 +118,7 @@ jobs:
           VERSION="${TAG#v}"
           PKG="dist/paisa-cli-package"
           mkdir -p "$PKG/DEBIAN" "$PKG/usr/bin" "$PKG/usr/share/doc/paisa-cli"
-          install -m 0755 dist/paisa-cli "$PKG/usr/bin/paisa-cli"
+          install -m 0755 dist/paisa-cli "$PKG/usr/bin/paisa"
           install -m 0644 COPYING "$PKG/usr/share/doc/paisa-cli/copyright"
           cat > "$PKG/DEBIAN/control" <<EOF
           Package: paisa-cli
@@ -190,16 +185,10 @@ jobs:
           - Paisa Desktop for Windows (amd64): paisa-app-windows-amd64.exe
           - Docker image archive: paisa-docker-image.tar.gz
           EOF
-          if [ -f "dist/paisa-cli_${VERSION}_amd64.deb" ]; then
-            cat >> dist/release-notes.md <<EOF
+          cat >> dist/release-notes.md <<EOF
           - Paisa CLI for Ubuntu (amd64): paisa-cli_${VERSION}_amd64.deb
-          EOF
-          fi
-          if [ -f dist/paisa-cli-windows-amd64.exe ]; then
-            cat >> dist/release-notes.md <<EOF
           - Paisa CLI for Windows (amd64): paisa-cli-windows-amd64.exe
           EOF
-          fi
           cat >> dist/release-notes.md <<EOF
 
           Install the Debian package with: sudo apt install ./PACKAGE.deb
@@ -262,9 +251,9 @@ jobs:
           npm run build
           Invoke-WebRequest -Uri https://github.com/FullofQuarks/Windows-Ledger-Binaries/releases/download/v3.3.2/ledger.exe -OutFile ledger.exe
           Copy-Item ledger.exe internal/binary/ledger
+          if ((Get-Item internal/binary/ledger).Length -eq 0) { throw "The bundled Ledger executable is empty" }
 
-      - name: Build CLI executable (manual opt-in)
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_cli }}
+      - name: Build CLI executable
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist | Out-Null
@@ -351,12 +340,7 @@ jobs:
           if [ -f dist/paisa-host-android-arm64.apk ]; then
             ASSETS+=("dist/paisa-host-android-arm64.apk")
           fi
-          if [ -f "dist/paisa-cli_${VERSION}_amd64.deb" ]; then
-            ASSETS+=("dist/paisa-cli_${VERSION}_amd64.deb")
-          fi
-          if [ -f dist/paisa-cli-windows-amd64.exe ]; then
-            ASSETS+=("dist/paisa-cli-windows-amd64.exe")
-          fi
+          ASSETS+=("dist/paisa-cli_${VERSION}_amd64.deb" "dist/paisa-cli-windows-amd64.exe")
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "${ASSETS[@]}" --clobber
             gh release edit "$TAG" --title "Paisa $TAG" --notes-file dist/release-notes.md

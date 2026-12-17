@@ -7,11 +7,6 @@ on:
         description: "Version tag to build, or 'build-only' for the selected branch without publishing"
         required: true
         type: string
-      build_cli:
-        description: "Also build and publish the CLI executable"
-        required: false
-        default: false
-        type: boolean
 
 permissions:
   contents: write
@@ -47,15 +42,16 @@ jobs:
           npm run build
           Invoke-WebRequest -Uri https://github.com/FullofQuarks/Windows-Ledger-Binaries/releases/download/v3.3.2/ledger.exe -OutFile ledger.exe
           Copy-Item ledger.exe internal/binary/ledger
+          if ((Get-Item internal/binary/ledger).Length -eq 0) { throw "The bundled Ledger executable is empty" }
 
-      - name: Build CLI executable (manual opt-in)
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_cli }}
+      - name: Build CLI executable
         shell: pwsh
         env:
           PAISA_VERSION: ${{ inputs.tag }}
         run: |
           New-Item -ItemType Directory -Force -Path dist | Out-Null
           $version = $env:PAISA_VERSION -replace '^v', ''
+          if ($version -eq "build-only") { $version = "0.0.0.0" }
           go build -trimpath -ldflags="-s -w -X github.com/ananthakumaran/paisa/internal/version.Version=$version" -o dist/paisa-cli-windows-amd64.exe .
 
       - name: Build Windows desktop installer
@@ -85,8 +81,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Publish Windows CLI asset (manual opt-in)
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_cli && inputs.tag != 'build-only' }}
+      - name: Publish Windows CLI asset
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.tag != 'build-only' }}
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ inputs.tag }}
