@@ -9,7 +9,6 @@
   export let oldFiles: LedgerFile[] = [];
   export let newFiles: LedgerFile[] = [];
   export let updatedTransactionsCount = 0;
-  export let saving = false;
   let changedOldFiles: LedgerFile[] = [];
   let changedNewFiles: LedgerFile[] = [];
   let selectedFileIndex = 0;
@@ -50,7 +49,6 @@
   bodyClass="p-0 min-h-[500px]"
   headerClass="pt-1 pb-1"
   footerClass="is-justify-content-right"
-  closeable={!saving}
 >
   <svelte:fragment slot="head" let:close>
     <p class="modal-card-title">
@@ -90,7 +88,7 @@
         </button>
       </p>
     </div>
-    <button class="delete" aria-label="close" disabled={saving} on:click={(e) => close(e)} />
+    <button class="delete" aria-label="close" on:click={(e) => close(e)} />
   </svelte:fragment>
   <div class="field" slot="body">
     <div class="box py-0">
@@ -103,12 +101,11 @@
     </div>
   </div>
   <svelte:fragment slot="foot" let:close>
-    <button class="button" disabled={saving} on:click={(e) => close(e)}>Cancel</button>
+    <button class="button" on:click={(e) => close(e)}>Cancel</button>
     {#if changedOldFiles.length > 0}
       <button
         class="button is-success"
-        disabled={saving}
-        on:click={() => dispatch("save", changedNewFiles)}>Save All</button
+        on:click={(e) => dispatch("save", changedNewFiles) && close(e)}>Save All</button
       >
     {/if}
   </svelte:fragment>

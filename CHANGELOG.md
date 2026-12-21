@@ -4,6 +4,10 @@ This history combines releases from this fork with upstream Paisa changes includ
 
 ### Unreleased
 
+### 0.8.10.1 (2026-12-21)
+
+* Remove the automatic idle journal sync because syncing the database file can conflict with file-sync tools ([#42](https://github.com/Deb426/paisa/issues/42)).
+
 ### 0.8.10.0 (2026-12-21)
 
 * Release idle SQLite connections so file-sync tools can access the database when Paisa is not using it ([#40](https://github.com/Deb426/paisa/issues/40)).

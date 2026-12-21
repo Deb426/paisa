@@ -21,7 +21,6 @@ import (
 
 	"github.com/ananthakumaran/paisa/cmd"
 	"github.com/ananthakumaran/paisa/internal/model"
-	"github.com/ananthakumaran/paisa/internal/server"
 	"github.com/ananthakumaran/paisa/internal/tray"
 	"github.com/ananthakumaran/paisa/internal/utils"
 	log "github.com/sirupsen/logrus"
@@ -42,7 +41,6 @@ type App struct {
 	webServer       *http.Server
 	webServerPort   int
 	webServerError  string
-	idleSync        *server.IdleSyncCoordinator
 }
 
 type DesktopSettings struct {
@@ -107,9 +105,6 @@ func (a *App) startup(ctx context.Context) {
 	model.AutoMigrate(db)
 
 	a.db = *db
-	if a.idleSync != nil {
-		a.idleSync.Start()
-	}
 	settings := a.GetTraySettings()
 	if err := a.startLocalWebServer(settings.WebPort); err != nil {
 		log.Errorf("Could not serve Paisa on 0.0.0.0:%d: %s", settings.WebPort, err)
@@ -344,9 +339,6 @@ func (a *App) secondInstanceLaunched(args []string) {
 }
 
 func (a *App) shutdown(context.Context) {
-	if a.idleSync != nil {
-		a.idleSync.Stop()
-	}
 	a.stopLocalWebServer()
 	a.trayStopOnce.Do(func() { close(a.trayStop) })
 	stopTray()
@@ -488,11 +480,6 @@ func (a *App) changeDataDirectory(directory string) error {
 		return fmt.Errorf("inspect selected data directory: %w", err)
 	}
 
-	var releaseDatabaseMaintenance func()
-	if a.idleSync != nil {
-		releaseDatabaseMaintenance = a.idleSync.AcquireDatabaseMaintenance()
-		defer releaseDatabaseMaintenance()
-	}
 	if err := closeDatabase(&a.db); err != nil {
 		return fmt.Errorf("close current database: %w", err)
 	}

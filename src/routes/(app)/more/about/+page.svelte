@@ -3,7 +3,7 @@
   import { ajax } from "$lib/utils";
   import Logo from "$lib/components/Logo.svelte";
 
-  let version = "0.8.10.0";
+  let version = "0.8.10.1";
 
   onMount(async () => {
     try {
