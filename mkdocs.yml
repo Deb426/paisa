@@ -1,9 +1,9 @@
-site_description: Paisa is an open source personal finance manager. It helps you with tracking investments like mutual funds, stocks etc. It helps with expenses categorization, budgeting and money management in general.
-site_author: Anantha Kumaran
-site_name: Paisa
-site_url: https://paisa.fyi
-repo_url: https://github.com/ananthakumaran/paisa
-repo_name: ananthakumaran/paisa
+site_description: Paisa is an open source personal finance manager. This fork is maintained by Deb426 and includes fork-specific desktop and CLI changes.
+site_author: Deb426
+site_name: Paisa | Deb426 fork
+site_url: https://deb426.github.io/paisa/
+repo_url: https://github.com/Deb426/paisa
+repo_name: Deb426/paisa
 nav:
   - index.md
   - 'Getting Started':
@@ -35,7 +35,7 @@ nav:
       - reference/tax/capital-gains.md
       - reference/tax/schedule-al.md
     - reference/changelog.md
-  - 'Demo': 'https://demo.paisa.fyi'
+  - 'Original demo': 'https://demo.paisa.fyi'
   - manifesto.md
   - faq.md
   - Blog:
@@ -116,55 +116,18 @@ markdown_extensions:
 
 extra_javascript:
   - javascripts/extra.js
-  - javascripts/comments.js
 extra_css:
   - stylesheets/device-frames.min.css
   - stylesheets/extra.css
 
 copyright: |
-  Copyright © 2022 - 2026 Anantha Kumaran <br \> <a href="#__consent">Change cookie settings</a>
+  Original Paisa project by Anantha Kumaran. This fork is maintained by Deb426.
 extra:
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/ananthakumaran/paisa
-    - icon: simple/matrix
-      link: https://matrix.to/#/#paisa:matrix.org
-    - icon: fontawesome/brands/x-twitter
-      link: https://twitter.com/PaisaFinanceApp
-    - icon: fontawesome/brands/mastodon
-      link: https://mastodon.social/@PaisaFinanceApp
-    - icon: fontawesome/brands/docker
-      link: https://hub.docker.com/r/ananthakumaran/paisa
+      link: https://github.com/Deb426/paisa
   status:
     new: Recently added
-  consent:
-    actions:
-      - accept
-      - reject
-      - manage
-    title: Cookie consent
-    description: >-
-      We use cookies to recognize your repeated visits and preferences, as well
-      as to measure the effectiveness of our documentation and whether users
-      find what they're searching for. With your consent, you're helping us to
-      make our documentation better.
-  analytics:
-    provider: google
-    property: G-NL7XFHE65Z
-    feedback:
-      title: Was this page helpful?
-      ratings:
-        - icon: material/thumb-up-outline
-          name: This page was helpful
-          data: 1
-          note: >-
-            Thanks for your feedback!
-        - icon: material/thumb-down-outline
-          name: This page could be improved
-          data: 0
-          note: >-
-            Thanks for your feedback! Help us improve this page by
-            using our <a href="https://docs.google.com/forms/d/e/1FAIpQLSejpTiljuhsviEvXFBN-Z5rJZ_dkXHV5RaZzqpyCAZF1nIFiQ/viewform?usp=pp_url&entry.1125403938={url}" target="_blank" rel="noopener">feedback form</a>.
 
 plugins:
   - search

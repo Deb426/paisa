@@ -10,6 +10,8 @@ web/static
 node_modules
 /build
 /dist
+/site
+/mkdocs.publish.yml
 /android/.gradle
 /android/app/build
 /.svelte-kit

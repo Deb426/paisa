@@ -1,6 +1,5 @@
 ---
 date: 2024-01-03
-comments: true
 categories:
   - configuration
   - locale
