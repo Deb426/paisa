@@ -15,6 +15,8 @@ The Linux and Windows desktop app adds a system tray menu. Closing the window ke
 
 The desktop app also serves the web UI on port `7500` by default. It listens on all network interfaces, so open `http://<device-ip>:7500` from another device on your LAN or Tailscale network. Change the **Web UI port** in the three-dot menu to use another port. The web UI stays available while Paisa is hidden in the tray and stops when you quit the app.
 
+The desktop app and `paisa serve` release idle SQLite connections so file-sync tools can access the database. After five minutes without web activity or unsaved journal edits, Paisa syncs stable journal files into the database.
+
 === "Linux"
 
     * Download the prebuilt [binary](https://github.com/ananthakumaran/paisa/releases/latest) named `paisa-app-linux-amd64.deb`

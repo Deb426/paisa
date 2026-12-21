@@ -278,7 +278,17 @@ func UnQuote(str string) string {
 
 func OpenDB() (*gorm.DB, error) {
 	db, err := gorm.Open(sqlite.Open(config.GetDBPath()), &gorm.Config{Logger: gorm_logrus.New()})
-	return db, err
+	if err != nil {
+		return nil, err
+	}
+	sqlDB, err := db.DB()
+	if err != nil {
+		return nil, err
+	}
+	// SQLite file handles should be released after each operation so file sync
+	// tools can read the database while Paisa is idle.
+	sqlDB.SetMaxIdleConns(0)
+	return db, nil
 }
 
 func Dos2Unix(str string) string {

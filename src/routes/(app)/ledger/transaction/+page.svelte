@@ -10,6 +10,7 @@
   import * as toast from "bulma-toast";
   import DiffViewModal from "$lib/components/DiffViewModal.svelte";
   import SearchQuery from "$lib/components/SearchQuery.svelte";
+  import { editorState as journalEditorState } from "$lib/editor";
   import { editorState } from "$lib/search_query_editor";
   import { get } from "svelte/store";
   import { download } from "$lib/export";
@@ -21,6 +22,8 @@
   let newFiles: LedgerFile[] = [];
   let updatedTransactionsCount = 0;
   let openPreviewModal = false;
+  let savingBulkEdit = false;
+  let bulkJournalChangesPending = false;
   let accounts: string[] = [];
   let commodities: string[] = [];
 
@@ -42,8 +45,11 @@
     handleInput(state.predicate);
   });
 
-  onDestroy(async () => {
+  onDestroy(() => {
     unsubscribe();
+    if (bulkJournalChangesPending) {
+      journalEditorState.update((state) => ({ ...state, hasUnsavedChanges: false }));
+    }
   });
 
   const mobile = isMobile();
@@ -74,31 +80,67 @@
       detail.operation,
       detail.args
     ));
+    bulkJournalChangesPending = files.some(
+      (file, index) => file.content !== newFiles[index]?.content
+    );
+    journalEditorState.update((state) => ({
+      ...state,
+      hasUnsavedChanges: bulkJournalChangesPending
+    }));
     openPreviewModal = true;
   }
 
   async function saveAll(newFiles: LedgerFile[]) {
-    for (const newFile of newFiles) {
-      const { saved, message } = await ajax("/api/editor/save", {
-        method: "POST",
-        body: JSON.stringify({ name: newFile.name, content: newFile.content }),
-        background: true
-      });
+    savingBulkEdit = true;
+    let allSaved = true;
+    try {
+      for (const newFile of newFiles) {
+        try {
+          const { saved, message } = await ajax("/api/editor/save", {
+            method: "POST",
+            body: JSON.stringify({ name: newFile.name, content: newFile.content }),
+            background: true
+          });
 
-      if (!saved) {
-        toast.toast({
-          message: `Failed to save ${newFile.name}. reason: ${message}`,
-          type: "is-danger",
-          duration: 10000
-        });
-      } else {
-        toast.toast({
-          message: `Saved ${newFile.name}`,
-          type: "is-success"
-        });
+          if (!saved) {
+            allSaved = false;
+            toast.toast({
+              message: `Failed to save ${newFile.name}. reason: ${message}`,
+              type: "is-danger",
+              duration: 10000
+            });
+          } else {
+            toast.toast({
+              message: `Saved ${newFile.name}`,
+              type: "is-success"
+            });
+          }
+        } catch (error) {
+          allSaved = false;
+          toast.toast({
+            message: `Failed to save ${newFile.name}. reason: ${error}`,
+            type: "is-danger",
+            duration: 10000
+          });
+        }
       }
+
+      await loadTransactions();
+      if (allSaved) {
+        bulkJournalChangesPending = false;
+        journalEditorState.update((state) => ({ ...state, hasUnsavedChanges: false }));
+        openPreviewModal = false;
+      } else {
+        openPreviewModal = true;
+      }
+    } finally {
+      savingBulkEdit = false;
     }
-    await loadTransactions();
+  }
+
+  $: if (!openPreviewModal && bulkJournalChangesPending && !savingBulkEdit) {
+    bulkJournalChangesPending = false;
+    journalEditorState.update((state) => ({ ...state, hasUnsavedChanges: false }));
   }
 
   onMount(async () => {
@@ -109,6 +151,7 @@
 <DiffViewModal
   on:save={(e) => saveAll(e.detail)}
   bind:open={openPreviewModal}
+  saving={savingBulkEdit}
   oldFiles={files}
   {newFiles}
   {updatedTransactionsCount}

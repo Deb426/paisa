@@ -44,15 +44,16 @@ var hostCPU = struct {
 	previousAt    time.Time
 }{}
 
-func Build(db *gorm.DB, enableCompression bool) *gin.Engine {
+func Build(db *gorm.DB, enableCompression bool) (*gin.Engine, *IdleSyncCoordinator) {
 	gin.SetMode(gin.ReleaseMode)
 
 	router := gin.New()
+	idleSync := newIdleSyncCoordinator(db)
 	if enableCompression {
 		router.Use(gzip.Gzip(gzip.DefaultCompression))
 	}
 
-	router.Use(Logger(log.StandardLogger()), gin.Recovery())
+	router.Use(Logger(log.StandardLogger()), gin.Recovery(), idleSync.requestActivityMiddleware())
 	if runtime.GOOS == "android" {
 		router.Use(hostActivityMiddleware())
 	}
@@ -103,6 +104,7 @@ func Build(db *gorm.DB, enableCompression bool) *gin.Engine {
 	router.GET("/api/ping", func(c *gin.Context) {
 		c.JSON(200, gin.H{"success": true})
 	})
+	router.POST(idleStatusEndpoint, idleSync.reportClientActivity)
 
 	router.GET("/api/version", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{"version": version.Version})
@@ -435,11 +437,13 @@ func Build(db *gorm.DB, enableCompression bool) *gin.Engine {
 		c.Data(http.StatusOK, "text/html; charset=utf-8", []byte(web.Index))
 	})
 
-	return router
+	return router, idleSync
 }
 
 func Listen(db *gorm.DB, host string, port int) {
-	router := Build(db, true)
+	router, idleSync := Build(db, true)
+	idleSync.Start()
+	defer idleSync.Stop()
 	address := net.JoinHostPort(host, strconv.Itoa(port))
 
 	switch host {
@@ -559,10 +563,12 @@ func TokenAuthMiddleware() gin.HandlerFunc {
 			return
 		}
 
-		_, detail, _ := rateLimiter.RateLimitCtx(c.Request.Context(), "user", 0)
-		if detail.Remaining <= 0 {
-			c.AbortWithStatusJSON(http.StatusTooManyRequests, gin.H{"error": "Too many requests"})
-			return
+		if c.Request.URL.Path != idleStatusEndpoint {
+			_, detail, _ := rateLimiter.RateLimitCtx(c.Request.Context(), "user", 0)
+			if detail.Remaining <= 0 {
+				c.AbortWithStatusJSON(http.StatusTooManyRequests, gin.H{"error": "Too many requests"})
+				return
+			}
 		}
 
 		tokens := strings.SplitN(c.Request.Header.Get("X-Auth"), ":", 2)

@@ -4,8 +4,9 @@
   export let bodyClass = "";
   export let headerClass = "";
   export let footerClass = "";
+  export let closeable = true;
   let close = function (_e: any) {
-    active = !active;
+    if (closeable) active = !active;
   };
 </script>
 

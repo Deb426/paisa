@@ -40,7 +40,9 @@ func main() {
 	}
 
 	app := NewApp()
-	webHandler := server.Build(&app.db, false).Handler()
+	webRouter, idleSync := server.Build(&app.db, false)
+	app.idleSync = idleSync
+	webHandler := webRouter.Handler()
 	app.setWebHandler(webHandler)
 
 	cmd.InitLogger(true, &logger.Hook{

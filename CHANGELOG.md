@@ -4,6 +4,11 @@ This history combines releases from this fork with upstream Paisa changes includ
 
 ### Unreleased
 
+### 0.8.10.0 (2026-12-21)
+
+* Release idle SQLite connections so file-sync tools can access the database when Paisa is not using it ([#40](https://github.com/Deb426/paisa/issues/40)).
+* Sync journal changes into the database after the app has been idle for five minutes, once journal files are stable and there are no active requests or unsaved journal edits ([#41](https://github.com/Deb426/paisa/issues/41)).
+
 ### 0.8.9.7 (2026-12-17)
 
 * Bind the desktop web server to all interfaces by default so it can be reached through LAN and Tailscale addresses.
