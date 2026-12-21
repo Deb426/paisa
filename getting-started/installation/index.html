@@ -613,17 +613,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#third-party-hosted-options" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Third Party Hosted Options
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#cli" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2109,17 +2098,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#third-party-hosted-options" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Third Party Hosted Options
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#cli" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2231,18 +2209,6 @@ related files in a folder named <code>paisa</code> which will be located in your
 </div>
 </div>
 </div>
-<h2 id="third-party-hosted-options">Third Party Hosted Options <sup id="fnref:2"><a class="footnote-ref" href="#fn:2">2</a></sup><a class="headerlink" href="#third-party-hosted-options" title="Permanent link">&para;</a></h2>
-<div class="tabbed-set tabbed-alternate" data-tabs="2:1"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">PikaPods</label></div>
-<div class="tabbed-content">
-<div class="tabbed-block">
-<p><a href="https://www.pikapods.com/pods?run=paisa" target="_blank"
-rel="noopener" markdown><img alt="Run on PikaPods" src="../../images/pika-pods.svg" /></a><br />
-PikaPods lets you run Paisa on a server with a few clicks. It handles app upgrades,
-backup and hosting for you. Make sure to setup a <a href="../../reference/user-authentication/">user
-account</a> post installation.</p>
-</div>
-</div>
-</div>
 <h2 id="cli">CLI<a class="headerlink" href="#cli" title="Permanent link">&para;</a></h2>
 <p>CLI packages are included in standard releases for Ubuntu and Windows. Each released CLI binary bundles Ledger, so Ledger does not need to be installed separately.</p>
 <div class="admonition tip">
@@ -2256,7 +2222,7 @@ ledger yourself, follow the installation instructions on <a href="https://www.le
 <p>Paisa will store all your journals, configuration files, and other
 related files in a folder named <code>paisa</code> which will be located in your
 <code>Documents</code> folder.</p>
-<div class="tabbed-set tabbed-alternate" data-tabs="3:3"><input checked="checked" id="__tabbed_3_1" name="__tabbed_3" type="radio" /><input id="__tabbed_3_2" name="__tabbed_3" type="radio" /><input id="__tabbed_3_3" name="__tabbed_3" type="radio" /><div class="tabbed-labels"><label for="__tabbed_3_1">Linux</label><label for="__tabbed_3_2">Mac</label><label for="__tabbed_3_3">Windows</label></div>
+<div class="tabbed-set tabbed-alternate" data-tabs="2:3"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><input id="__tabbed_2_3" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Linux</label><label for="__tabbed_2_2">Mac</label><label for="__tabbed_2_3">Windows</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
 <div class="language-console highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="gp"># </span>paisa<span class="w"> </span>serve
@@ -2279,7 +2245,7 @@ more.</p>
 supports ledger. <code>paisa:&lt;version&gt;-hledger</code>,
 <code>paisa:&lt;version&gt;-beancount</code> or <code>paisa:&lt;version&gt;-all</code> image variants
 can be used if you want to use paisa with others.</p>
-<div class="tabbed-set tabbed-alternate" data-tabs="4:3"><input checked="checked" id="__tabbed_4_1" name="__tabbed_4" type="radio" /><input id="__tabbed_4_2" name="__tabbed_4" type="radio" /><input id="__tabbed_4_3" name="__tabbed_4" type="radio" /><div class="tabbed-labels"><label for="__tabbed_4_1">Linux</label><label for="__tabbed_4_2">Mac</label><label for="__tabbed_4_3">Docker Compose</label></div>
+<div class="tabbed-set tabbed-alternate" data-tabs="3:3"><input checked="checked" id="__tabbed_3_1" name="__tabbed_3" type="radio" /><input id="__tabbed_3_2" name="__tabbed_3" type="radio" /><input id="__tabbed_3_3" name="__tabbed_3" type="radio" /><div class="tabbed-labels"><label for="__tabbed_3_1">Linux</label><label for="__tabbed_3_2">Mac</label><label for="__tabbed_3_3">Docker Compose</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
 <div class="language-console highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="gp"># </span>mkdir<span class="w"> </span>-p<span class="w"> </span>/home/john/Documents/paisa/
@@ -2306,7 +2272,7 @@ can be used if you want to use paisa with others.</p>
 </div>
 <h2 id="nix-flake">Nix Flake<a class="headerlink" href="#nix-flake" title="Permanent link">&para;</a></h2>
 <p>Paisa CLI is available as a nix flake.</p>
-<div class="tabbed-set tabbed-alternate" data-tabs="5:2"><input checked="checked" id="__tabbed_5_1" name="__tabbed_5" type="radio" /><input id="__tabbed_5_2" name="__tabbed_5" type="radio" /><div class="tabbed-labels"><label for="__tabbed_5_1">Linux</label><label for="__tabbed_5_2">Mac</label></div>
+<div class="tabbed-set tabbed-alternate" data-tabs="4:2"><input checked="checked" id="__tabbed_4_1" name="__tabbed_4" type="radio" /><input id="__tabbed_4_2" name="__tabbed_4" type="radio" /><div class="tabbed-labels"><label for="__tabbed_4_1">Linux</label><label for="__tabbed_4_2">Mac</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
 <div class="language-console highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="gp"># </span>nix<span class="w"> </span>profile<span class="w"> </span>install<span class="w"> </span>github:ananthakumaran/paisa
@@ -2327,12 +2293,8 @@ can be used if you want to use paisa with others.</p>
   approximately $300 for Windows each and every year to get the
   necessary certificates. I can't justify spending that much for
   an app that doesn't generate any income. Unfortunately, as a
-  result, you would have to jump through hoops to get it working.&#160;<a class="footnote-backref" href="#fnref:1" title="Jump back to footnote 1 in the text">&#8617;</a><a class="footnote-backref" href="#fnref2:1" title="Jump back to footnote 1 in the text">&#8617;</a></p>
-</li>
-<li id="fn:2">
-<p>As the name implies, these are third party hosting solutions
-operated by independent companies. I may receive affiliate
-compensation for linking to their websites.&#160;<a class="footnote-backref" href="#fnref:2" title="Jump back to footnote 2 in the text">&#8617;</a></p>
+  result, you would have to jump through hoops to get it working.</p>
+<p>compensation for linking to their websites.&#160;<a class="footnote-backref" href="#fnref:1" title="Jump back to footnote 1 in the text">&#8617;</a><a class="footnote-backref" href="#fnref2:1" title="Jump back to footnote 1 in the text">&#8617;</a></p>
 </li>
 </ol>
 </div>
