@@ -2,6 +2,8 @@
 .PHONY: fixture/main.transactions.json
 .PHONY: jstest integrationtest jsbuild test
 
+PAGES_SITE_URL ?= https://deb426.github.io/paisa/
+
 develop:
 	./node_modules/.bin/concurrently --names "GO,JS" -c "auto" "make serve" "npm run dev"
 
@@ -24,7 +26,7 @@ sample:
 	go build && ./paisa init && ./paisa update
 
 publish:
-	nix develop --command bash -c 'mkdocs build'
+	nix develop --command python3 scripts/build-docs.py "$(PAGES_SITE_URL)"
 
 parser:
 	npm run parser-build-debug

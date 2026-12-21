@@ -8,7 +8,13 @@ hide:
 <div class="hero" markdown>
 ![Logo](./images/logo.svg)
 # Paisa
-<p class="subtitle">Personal Finance Manager</p>
+<p class="subtitle">Personal Finance Manager · Deb426 fork</p>
+</div>
+
+<div class="admonition note">
+  <p class="admonition-title">About this fork</p>
+  <p>This website is maintained with the <a href="https://github.com/Deb426/paisa">Deb426/paisa fork</a>. It builds on the original <a href="https://paisa.fyi">Paisa project</a> by Anantha Kumaran; the upstream project remains the source of the core app and documentation.</p>
+  <p>This fork adds a tray-enabled desktop app with a configurable web server for LAN and Tailscale access, and bundles Ledger in its CLI releases. See the <a href="https://github.com/Deb426/paisa/blob/master/CHANGELOG.md">fork changelog</a> for the complete list.</p>
 </div>
 
 <div class="home" markdown>
@@ -68,8 +74,8 @@ hide:
 
 
 <p style="text-align: center; margin-bottom: 3rem">
-  <a class="md-button md-button--primary" style="margin-right: 50px;" href="/getting-started/installation/">Install</a>
-  <a class="md-button md-button--primary" href="https://demo.paisa.fyi">Demo</a>
+  <a class="md-button md-button--primary" style="margin-right: 50px;" href="getting-started/installation/">Install</a>
+  <a class="md-button md-button--primary" href="https://demo.paisa.fyi">Original Paisa demo</a>
 </p>
 
 <div class="features-container" markdown>
@@ -91,11 +97,12 @@ hide:
   decisions.
 </div>
 
-<div class="thumbnail-container app-frame win dark" data-title="Paisa">
+<div class="thumbnail-container app-frame win dark" data-title="Original Paisa demo">
   <div class="thumbnail">
-    <iframe src="https://demo1.paisa.fyi" frameborder="0" scrolling="no"></iframe>
+    <iframe src="https://demo1.paisa.fyi" title="Original Paisa project demo" frameborder="0" scrolling="no"></iframe>
   </div>
 </div>
+<p class="has-text-centered">The embedded demo is hosted by the original Paisa project.</p>
 </div>
 </div>
 

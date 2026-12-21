@@ -1,6 +1,5 @@
 ---
 date: 2024-01-26
-comments: true
 categories:
     - sovereign-gold-bond
     - gold
