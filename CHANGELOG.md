@@ -4,6 +4,10 @@ This history combines releases from this fork with upstream Paisa changes includ
 
 ### Unreleased
 
+### 0.8.9.5 (2026-12-30)
+
+* Basically rebased to stripout failed experiments with tray app.
+
 ### 0.8.9.2 (2026-12-16)
 
 * Keep interface and editor font preferences in browser storage and move their controls to the three-dot menu, without adding fork-specific appearance fields to the shared YAML configuration.

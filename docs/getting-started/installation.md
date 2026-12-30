@@ -13,7 +13,7 @@ the primary difference being how the user interface is launched.
 
 === "Linux"
 
-    * Download the prebuilt [binary](https://github.com/ananthakumaran/paisa/releases/latest) named `paisa-app-linux-amd64.deb`
+    * Download the prebuilt [binary from the Deb426 fork's releases](https://github.com/Deb426/paisa/releases/latest) named `paisa_<version>_amd64.deb`
     * You can install it either by double clicking the deb file or run the following commands in a Terminal
 
     ```console
@@ -23,7 +23,7 @@ the primary difference being how the user interface is launched.
 
 === "Mac"
 
-    * Download the prebuilt [binary](https://github.com/ananthakumaran/paisa/releases/latest) named `paisa-app-macos-amd64.dmg`
+    * The Deb426 fork does not currently publish a macOS desktop build. See the [original Paisa project releases](https://github.com/ananthakumaran/paisa/releases/latest) for upstream macOS builds.
     * Open the dmg file and drag the Paisa app into Application folder
     * Since the app is not signed[^1], Mac will show a warning when
     you try to open the app. You can check the
@@ -38,7 +38,7 @@ the primary difference being how the user interface is launched.
 
 === "Windows"
 
-    * Download the prebuilt [binary](https://github.com/ananthakumaran/paisa/releases/latest) named `paisa-app-windows-amd64.exe`
+    * Download the prebuilt [binary from the Deb426 fork's releases](https://github.com/Deb426/paisa/releases/latest) named `paisa-app-windows-amd64.exe`
     * Since the app is not signed[^1], Windows will show multiple
     warnings, You might have to click `Keep anyway`, `More info`, `Run
     anyway` etc.
@@ -86,7 +86,7 @@ more.
 
 ## Docker
 
-Paisa CLI is available on [dockerhub](https://hub.docker.com/r/ananthakumaran/paisa). The default image only
+The original Paisa project publishes its CLI image on [Docker Hub](https://hub.docker.com/r/ananthakumaran/paisa). The default image only
 supports ledger. `paisa:<version>-hledger`,
 `paisa:<version>-beancount` or `paisa:<version>-all` image variants
 can be used if you want to use paisa with others.
